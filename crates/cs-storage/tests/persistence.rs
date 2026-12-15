@@ -9,7 +9,10 @@ use tempfile::tempdir;
 #[test]
 fn migration_is_atomic_and_refuses_foreign_or_future_state() {
     let dir = tempdir().unwrap();
-    let db = dir.path().join("state");
+    // On macOS, the temporary directory may be reached through /var.
+    // Match the application's canonical data path before opening with NOFOLLOW.
+    let base = dir.path().canonicalize().unwrap();
+    let db = base.join("state");
     drop(Store::open(&db, b"a", true, true).unwrap());
     let raw = Connection::open(&db).unwrap();
     assert_eq!(
@@ -32,7 +35,7 @@ fn migration_is_atomic_and_refuses_foreign_or_future_state() {
             .unwrap(),
         99
     );
-    let foreign = dir.path().join("foreign");
+    let foreign = base.join("foreign");
     let other = Connection::open(&foreign).unwrap();
     other
         .execute_batch("CREATE TABLE keep_me(x); INSERT INTO keep_me VALUES(42)")
@@ -53,7 +56,7 @@ fn migration_is_atomic_and_refuses_foreign_or_future_state() {
 #[test]
 fn failed_refresh_preserves_committed_search_and_next_retry() {
     let dir = tempdir().unwrap();
-    let path = dir.path().join("state");
+    let path = dir.path().canonicalize().unwrap().join("state");
     let mut store = Store::open(&path, b"a", true, true).unwrap();
     store
         .refresh(|s| s.record("z.rs", "old term", &[1; 32]))
@@ -84,7 +87,7 @@ fn failed_refresh_preserves_committed_search_and_next_retry() {
 #[test]
 fn concurrent_initialization_and_writers_publish_whole_snapshots() {
     let dir = tempdir().unwrap();
-    let db = dir.path().join("db");
+    let db = dir.path().canonicalize().unwrap().join("db");
     let barrier = Arc::new(Barrier::new(2));
     thread::scope(|scope| {
         for name in ["one", "two"] {
@@ -109,7 +112,7 @@ fn concurrent_initialization_and_writers_publish_whole_snapshots() {
 #[test]
 fn upgrade_from_v1_preserves_search_and_backfills_once() {
     let dir = tempdir().unwrap();
-    let path = dir.path().join("old.sqlite");
+    let path = dir.path().canonicalize().unwrap().join("old.sqlite");
     let db = Connection::open(&path).unwrap();
     db.execute_batch(include_str!("../src/v1.sql")).unwrap();
     db.execute_batch(

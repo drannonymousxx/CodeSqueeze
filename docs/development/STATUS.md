@@ -143,7 +143,9 @@ The Git reader uses local libgit2 APIs with default features disabled. It requir
 
 ### Validation
 
-Windows 11 x86-64 MSVC passed formatting, compilation, all 22 tests, Clippy, documentation generation and the release build. The release executable passed manual checks for help, version, the Git report before the first commit and rejection of `git ../bad` with exit code 2. Ubuntu 24.04 WSL2 x86-64 passed 25 tests and the release build. Apple Silicon cross-compilation passed through `cargo check`. The GitHub Actions matrix covers Linux, macOS and Windows. Its first run is tracked separately from local validation.
+Windows 11 x86-64 MSVC passed formatting, compilation, all 22 tests, Clippy, documentation generation and the release build. The release executable passed manual checks for help, version, the Git report before the first commit and rejection of `git ../bad` with exit code 2. Ubuntu 24.04 WSL2 x86-64 passed 25 tests and the release build. Apple Silicon cross-compilation passed through `cargo check`.
+
+The first native macOS CI run passed the Git tests and uncovered four storage fixtures that passed a path through the `/var` symlink to SQLite. The fixtures now canonicalize their temporary directory, as the application does for its data directory. SQLite still opens databases with `SQLITE_OPEN_NOFOLLOW`. See the [GitHub Actions runs](https://github.com/drannonymousxx/CodeSqueeze/actions/workflows/ci.yml) for the matrix results.
 
 ```sh
 cargo fmt --all -- --check

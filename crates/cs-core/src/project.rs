@@ -4,12 +4,24 @@ use cs_storage::{Changes, Error, Result, Store};
 use std::{
     fs, io,
     path::{Path, PathBuf},
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 
 /// Successful scan and committed update counts.
 pub use cs_index::Stats;
 /// Stable on-disk index format version.
 pub use cs_storage::SCHEMA_VERSION;
+
+/// Local index readiness without exposing its file location.
+#[derive(Debug, PartialEq, Eq)]
+pub enum IndexState {
+    Missing,
+    Unready,
+    Ready,
+}
 
 /// Canonical checkout and its isolated, derived database.
 pub struct Project {
@@ -118,8 +130,21 @@ impl Project {
         &self,
         cancelled: &std::sync::atomic::AtomicBool,
     ) -> Result<(Stats, Changes)> {
-        self.store(true, true)?.refresh(|snapshot| {
-            cs_index::scan(&self.root, cancelled, |path, text, hash| {
+        self.index_observing(cancelled, None)
+    }
+
+    pub(crate) fn index_observing(
+        &self,
+        cancelled: &AtomicBool,
+        observe: Option<Arc<AtomicBool>>,
+    ) -> Result<(Stats, Changes)> {
+        active(cancelled)?;
+        let mut store = self.store(true, true)?;
+        if let Some(observe) = observe {
+            store.observe_cancellation(observe)?;
+        }
+        store.refresh(|snapshot| {
+            let stats = cs_index::scan(&self.root, cancelled, |path, text, hash| {
                 snapshot.record_source(path, text, hash, || {
                     let analysis = crate::syntax::parse(path, text, cancelled);
                     if cancelled.load(std::sync::atomic::Ordering::Relaxed) {
@@ -127,7 +152,9 @@ impl Project {
                     }
                     Ok(analysis)
                 })
-            })
+            })?;
+            active(cancelled)?;
+            Ok(stats)
         })
     }
     /// Inspect syntax and outgoing dependency edges in a single committed snapshot.
@@ -139,6 +166,46 @@ impl Project {
     pub fn search(&self, phrase: &str) -> Result<Vec<String>> {
         self.store(false, false)?.search(phrase)
     }
+
+    /// Search the committed snapshot with cancellation during SQLite work.
+    pub fn search_cancellable(&self, phrase: &str, cancel: Arc<AtomicBool>) -> Result<Vec<String>> {
+        active(&cancel)?;
+        let store = self.store(false, false)?;
+        store.observe_cancellation(cancel)?;
+        store.search(phrase)
+    }
+
+    /// Read a bounded page of syntax facts from the committed snapshot.
+    pub fn symbols_cancellable(
+        &self,
+        path: &str,
+        limit: u16,
+        cancel: Arc<AtomicBool>,
+    ) -> Result<(cs_storage::Structure, bool)> {
+        active(&cancel)?;
+        let mut store = self.store(false, false)?;
+        store.observe_cancellation(cancel)?;
+        store.structure_limited(path, cs_graph::candidates, limit)
+    }
+
+    /// Read index readiness with no filesystem changes.
+    pub fn index_state(&self) -> Result<IndexState> {
+        if !self.database.try_exists()? {
+            return Ok(IndexState::Missing);
+        }
+        Ok(if self.store(false, false)?.ready()? {
+            IndexState::Ready
+        } else {
+            IndexState::Unready
+        })
+    }
+
+    /// Read checkout HEAD without a full Git snapshot.
+    pub fn checkout_head(
+        &self,
+    ) -> std::result::Result<Option<cs_git::CheckoutHead>, cs_git::Error> {
+        cs_git::checkout_head(&self.root)
+    }
     /// Remove this checkout's indexed rows while retaining its identity.
     pub fn clean(&self) -> Result<usize> {
         self.store(false, true)?.clean()
@@ -147,4 +214,11 @@ impl Project {
     pub fn gc(&self) -> Result<()> {
         self.store(false, true)?.gc()
     }
+}
+
+fn active(cancel: &AtomicBool) -> Result<()> {
+    if cancel.load(Ordering::Relaxed) {
+        return Err(io::Error::from(io::ErrorKind::Interrupted).into());
+    }
+    Ok(())
 }

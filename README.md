@@ -78,6 +78,10 @@ The budget counts source bytes and defaults to 4,096. Use the same task and budg
 
 The [retrieval decision](docs/adr/0004-context-retrieval.md) describes limits, privacy, ranking and the source-read boundary.
 
+### MCP stdio
+
+Run `contextsqueeze mcp` from a checkout, or pass `--root DIRECTORY`. The local server exposes `context`, `search`, `symbol` and `project` over stdio. See the [MCP guide](docs/integrations/mcp.md) for the launch descriptor, protocol versions, tool inputs and release test.
+
 ### Local configuration
 
 `paths` prints the config file and data directory as quoted, escaped paths. Each base below contains a `contextsqueeze` subdirectory. The config file is named `config.toml`.

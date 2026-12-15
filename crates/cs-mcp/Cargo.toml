@@ -1,0 +1,9 @@
+[package]
+name = "cs-mcp"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+cs-core = { path = "../cs-core" }
+serde_json = "1"

@@ -96,10 +96,7 @@ impl Store {
                 "expected a nonempty search phrase of at most 512 bytes",
             ));
         }
-        let ready: bool = self
-            .0
-            .query_row("SELECT ready FROM project WHERE id=1", [], |r| r.get(0))?;
-        if !ready {
+        if !self.ready()? {
             return Err(Error::Invalid(
                 "index initialization was interrupted; run contextsqueeze index",
             ));
@@ -112,6 +109,25 @@ impl Store {
         Ok(stmt
             .query_map([query], |r| r.get(0))?
             .collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Report whether this index contains a committed scan.
+    pub fn ready(&self) -> Result<bool> {
+        Ok(self
+            .0
+            .query_row("SELECT ready FROM project WHERE id=1", [], |r| r.get(0))?)
+    }
+
+    /// Interrupt SQLite VM work when a caller signals cancellation.
+    pub fn observe_cancellation(
+        &self,
+        flag: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    ) -> Result<()> {
+        self.0.progress_handler(
+            1000,
+            Some(move || flag.load(std::sync::atomic::Ordering::Relaxed)),
+        )?;
+        Ok(())
     }
 
     /// Clear only the selected project's derived records, atomically.

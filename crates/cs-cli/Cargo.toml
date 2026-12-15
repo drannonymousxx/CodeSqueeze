@@ -10,3 +10,4 @@ path = "src/main.rs"
 
 [dependencies]
 cs-core = { path = "../cs-core" }
+cs-mcp = { path = "../cs-mcp" }

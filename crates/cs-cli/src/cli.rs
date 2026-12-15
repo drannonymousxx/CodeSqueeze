@@ -16,6 +16,8 @@ Commands:
   search Q   Find indexed paths matching one literal phrase
   context Q [--budget BYTES] [--continue HANDLE]
              Retrieve ranked source with provenance and a continuation
+  mcp [--root DIRECTORY]
+             Serve repository tools over MCP stdio
   inspect P  Show syntax and imports for an indexed relative path
   git [P]    Show Git changes, recent revisions and co-changes, optionally for a path
   clean      Clear the current directory's index
@@ -47,6 +49,23 @@ impl fmt::Display for Error {
 
 pub fn run(mut args: impl Iterator<Item = OsString>, out: &mut impl Write) -> Result<(), Error> {
     let first = args.next();
+    if first.as_deref() == Some(std::ffi::OsStr::new("mcp")) {
+        let root = match args.next() {
+            None => std::path::PathBuf::from("."),
+            Some(flag) if flag == "--root" => args
+                .next()
+                .map(std::path::PathBuf::from)
+                .ok_or(Error::Usage)?,
+            _ => return Err(Error::Usage),
+        };
+        if args.next().is_some() {
+            return Err(Error::Usage);
+        }
+        let paths = AppPaths::discover().map_err(Error::Application)?;
+        diagnose(&paths).map_err(Error::Application)?;
+        let project = cs_core::project::Project::locate(&paths, &root).map_err(Error::Index)?;
+        return cs_mcp::serve(project, out).map_err(Error::Output);
+    }
     if first.as_deref() == Some(std::ffi::OsStr::new("context")) {
         return context::run(args, out);
     }

@@ -57,6 +57,18 @@ impl Store {
         path: &str,
         candidates: fn(&str, &str) -> Vec<String>,
     ) -> Result<Structure> {
+        self.structure_limited(path, candidates, 2048)
+            .map(|(structure, _)| structure)
+    }
+
+    /// Read a bounded window of facts with an overflow indicator.
+    pub fn structure_limited(
+        &mut self,
+        path: &str,
+        candidates: fn(&str, &str) -> Vec<String>,
+        limit: u16,
+    ) -> Result<(Structure, bool)> {
+        let limit = limit.clamp(1, 2048);
         let tx = self.0.transaction()?;
         if tx.query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))? < 2 {
             return Err(Error::Invalid(
@@ -75,10 +87,13 @@ impl Store {
             "run contextsqueeze index to finish syntax backfill",
         ))?;
         let mut facts = Vec::new();
-        let mut query=tx.prepare("SELECT kind,name,start_byte,end_byte FROM facts WHERE file_id=?1 ORDER BY start_byte,end_byte,kind,name LIMIT 2048")?;
+        let mut query=tx.prepare("SELECT kind,name,start_byte,end_byte FROM facts WHERE file_id=?1 ORDER BY start_byte,end_byte,kind,name LIMIT ?2")?;
         let mut exists = tx.prepare("SELECT 1 FROM files WHERE path=?1")?;
-        let mut rows = query.query([id])?;
+        let mut rows = query.query(params![id, limit + 1])?;
         while let Some(row) = rows.next()? {
+            if facts.len() == usize::from(limit) {
+                return Ok((Structure { status, facts }, true));
+            }
             let mut fact = Observation {
                 kind: row.get(0)?,
                 name: row.get(1)?,
@@ -96,6 +111,6 @@ impl Store {
             }
             facts.push(fact);
         }
-        Ok(Structure { status, facts })
+        Ok((Structure { status, facts }, false))
     }
 }

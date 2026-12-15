@@ -24,3 +24,14 @@ jobs:
       - run: cargo +stable doc --locked --workspace --no-deps
       - run: cargo +stable build --locked --workspace --release
       - run: cargo +stable run --locked -p cs-cli -- --version
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Exercise MCP through the release executable
+        shell: bash
+        run: |
+          binary=target/release/contextsqueeze
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            binary="$binary.exe"
+          fi
+          python scripts/mcp_smoke.py "$binary"

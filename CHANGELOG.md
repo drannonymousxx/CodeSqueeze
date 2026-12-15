@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a local MCP stdio server for ranked context, indexed search, syntax facts and project status.
+
 - Added `context` for ranked source with byte budgets, provenance and continuation across result pages.
 
 - Added read-only Git change summaries, recent first-parent history and co-change counts via `contextsqueeze git [path]`.

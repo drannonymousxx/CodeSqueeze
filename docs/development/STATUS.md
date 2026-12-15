@@ -193,4 +193,23 @@ Run `python benchmarks/phase5_context.py <phase5-release> [phase4-release]` or u
 
 The fixture verifies that the definition ranks first, source stays within 512 bytes and continuation advances. The warm index comparison showed no slowdown on this fixture. Windows context remains substantially slower than WSL2. The measurements leave the causes, large-checkout latency and peak memory open. MCP request overhead excludes indexing and will be measured when the transport exists.
 
-The golden relevance and bounded retrieval gate passed. Phase 6 can begin. Phases 6–17 are NOT STARTED.
+The golden relevance and bounded retrieval gate passed. Phase 5 was accepted at commit `12412ea`.
+
+## Phase 6 — PARTIAL
+
+The [MCP guide](../integrations/mcp.md) covers the stdio entry point, four tools, current and legacy protocol flows and release client. The [stdio decision](../adr/0005-mcp-stdio.md) records the transport, cancellation and security design. Native CI evidence is pending. Phases 7–17 are NOT STARTED.
+
+### Local validation
+
+Windows passed all six locked workspace gates listed under Phase 5, including 29 tests and a fresh release build. Ubuntu WSL2 passed 33 workspace tests and its release build. The release MCP client passed on both systems. It exercises actual pipes, legacy initialization and modern discovery, all four tools, CLI parity, malformed and oversized frames, invalid arguments, stale continuations, a SQLite write lock during cancellation and timeout, recovery, EOF and a broken pipe. The Rust framing test checks oversized response fallback.
+
+### Performance
+
+Run `python -B benchmarks/phase6_mcp.py <release-executable>`. The non-Git fixture indexes 128 files once and matches 16 paths per search. After three warmups the script records 31 calls per operation and reports median and nearest-rank p95. The ping covers the round trip and client parsing with no repository work. Search uses the same committed SQLite index in both entry points. CLI search includes process launch; MCP search reuses the server process. Measurements exclude initial indexing.
+
+| Environment | MCP ping p50 / p95 | MCP search p50 / p95 | CLI search p50 / p95 |
+|---|---:|---:|---:|
+| Windows x86-64 | 0.167 / 0.354 ms | 4.957 / 7.074 ms | 366.055 / 463.375 ms |
+| Ubuntu WSL2 x86-64 | 0.281 / 0.412 ms | 1.660 / 2.225 ms | 4.228 / 6.662 ms |
+
+Warm indexed MCP search met the provisional 50 ms p50 and 200 ms p95 targets on this fixture. Windows Phase 5 context refresh latency, large checkouts and peak memory remain open. Individual native calls and SQLite lock waits can delay cooperative cancellation.

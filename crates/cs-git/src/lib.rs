@@ -123,11 +123,7 @@ fn change(path: &str, status: Status) -> Change {
     }
 }
 
-/// Inspect a checkout without parent discovery. A directory without a Git marker returns None.
-pub fn inspect(root: &Path, cancel: &AtomicBool) -> Result<Option<Snapshot>, Error> {
-    if cancel.load(Ordering::Relaxed) {
-        return Err(Error::Cancelled);
-    }
+fn open_checkout(root: &Path) -> Result<Option<Repository>, Error> {
     let root = fs::canonicalize(root)?;
     if !root.is_dir() {
         return Err(Error::Invalid);
@@ -170,6 +166,36 @@ pub fn inspect(root: &Path, cancel: &AtomicBool) -> Result<Option<Snapshot>, Err
             return Err(Error::Invalid);
         }
     }
+    Ok(Some(repo))
+}
+
+/// HEAD metadata without scanning the working tree or commit history.
+#[derive(Debug)]
+pub struct CheckoutHead {
+    pub branch: Option<String>,
+    pub commit: Option<String>,
+}
+
+/// Return HEAD only for an explicitly selected worktree.
+pub fn checkout_head(root: &Path) -> Result<Option<CheckoutHead>, Error> {
+    let Some(repo) = open_checkout(root)? else {
+        return Ok(None);
+    };
+    let (branch, id) = head(&repo)?;
+    Ok(Some(CheckoutHead {
+        branch,
+        commit: id.map(|id| id.to_string()),
+    }))
+}
+
+/// Inspect a checkout without parent discovery. A directory without a Git marker returns None.
+pub fn inspect(root: &Path, cancel: &AtomicBool) -> Result<Option<Snapshot>, Error> {
+    if cancel.load(Ordering::Relaxed) {
+        return Err(Error::Cancelled);
+    }
+    let Some(repo) = open_checkout(root)? else {
+        return Ok(None);
+    };
     let (branch, oid) = head(&repo)?;
     let mut options = StatusOptions::new();
     options

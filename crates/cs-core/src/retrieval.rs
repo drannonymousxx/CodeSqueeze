@@ -9,7 +9,10 @@ use cs_storage::{Error, Result};
 use std::collections::BTreeSet;
 use std::io;
 use std::ops::Range;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{
+    Arc,
+    atomic::{AtomicBool, Ordering},
+};
 
 pub const DEFAULT_BUDGET: usize = 4096;
 pub const MIN_BUDGET: usize = 64;
@@ -139,9 +142,27 @@ fn validate_position(
 impl Project {
     /// Refresh the index, rank candidates and return one page of verified source.
     pub fn context(&self, request: &Request<'_>, cancel: &AtomicBool) -> Result<Page> {
+        self.context_observing(request, cancel, None)
+    }
+
+    /// Run context retrieval with cancellation during SQLite VM work as well as repository work.
+    pub fn context_cancellable(
+        &self,
+        request: &Request<'_>,
+        cancel: Arc<AtomicBool>,
+    ) -> Result<Page> {
+        self.context_observing(request, &cancel, Some(Arc::clone(&cancel)))
+    }
+
+    fn context_observing(
+        &self,
+        request: &Request<'_>,
+        cancel: &AtomicBool,
+        observe: Option<Arc<AtomicBool>>,
+    ) -> Result<Page> {
         request.validate()?;
         checkpoint(cancel)?;
-        let (stats, _) = self.index_with_cancel(cancel)?;
+        let (stats, _) = self.index_observing(cancel, observe.clone())?;
         checkpoint(cancel)?;
         let git = if stats.files == 0 {
             Ok(None)
@@ -151,6 +172,9 @@ impl Project {
         checkpoint(cancel)?;
         let git_unavailable = git.is_err();
         let mut db = self.store(false, false)?;
+        if let Some(observe) = observe {
+            db.observe_cancellation(observe)?;
+        }
         let index = db.context_index()?;
         let terms = terms(request.task);
         let (mut candidates, candidates_limited) = rank::candidates(

@@ -166,6 +166,7 @@ name = "cs-cli"
 version = "0.1.0"
 dependencies = [
  "cs-core",
+ "cs-mcp",
 ]
 
 [[package]]
@@ -214,6 +215,14 @@ dependencies = [
  "cap-std",
  "ignore",
  "libc",
+]
+
+[[package]]
+name = "cs-mcp"
+version = "0.1.0"
+dependencies = [
+ "cs-core",
+ "serde_json",
 ]
 
 [[package]]

@@ -214,6 +214,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "cs-benchmark"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "cs-compress",
+ "cs-core",
+ "git2",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "cs-cli"
 version = "0.1.0"
 dependencies = [

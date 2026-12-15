@@ -327,3 +327,7 @@ The [native matrix](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/4
 The installed Windows Codex, Claude Code and Gemini CLI clients also passed isolated checks, including MCP discovery and tool calls. Gemini CLI 0.73.0 ran with Node 22.16.0. The compressor uses bounded UTF-8 input, depth-limited JSON scanning and printable terminal output. It adds no file, network, process execution or logging path.
 
 The [release microbenchmark](../benchmarks/phase11-compression.md) records 21 trials per fixture on Windows and WSL2. The largest fixture went from 1,760,020 to 90 bytes, with a median of 5.04 ms on Windows and 3.37 ms on WSL2. The small 284-byte log fit unchanged. These are byte and latency measurements on synthetic fixtures.
+
+## Phase 12 — PARTIAL
+
+The [benchmark guide](../benchmarks/phase12-platform.md) covers the offline runners, pinned repositories, objective grading, versioned metrics, share-safe export and the optional context-mode run. The [architecture decision](../adr/0011-benchmark-platform.md) records the isolation and measurement boundaries. Native CI and the recorded results are pending. Phase 13 remains unstarted.

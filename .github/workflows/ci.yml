@@ -24,6 +24,14 @@ jobs:
       - run: cargo +stable doc --locked --workspace --no-deps
       - run: cargo +stable build --locked --workspace --release
       - run: cargo +stable run --locked -p cs-cli -- --version
+      - name: Exercise the offline benchmark runners
+        shell: bash
+        run: |
+          binary=target/release/cs-benchmark
+          if [[ "$RUNNER_OS" == "Windows" ]]; then
+            binary="$binary.exe"
+          fi
+          "$binary" run json --quick --commit "$GITHUB_SHA" --export target/benchmark-ci > target/benchmark-stdout.json
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

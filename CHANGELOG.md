@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added an offline benchmark platform with pinned fixtures, objective evidence scoring, and share-safe JSON and Markdown output.
+
 - Added deterministic output previews for logs, JSON, tests, lint diagnostics, and stack traces with explicit omission and critical-truncation reports.
 
 - Added checkout-scoped session handoffs with source revalidation, revision checks, and local retention for Codex, Claude Code, and Gemini CLI.

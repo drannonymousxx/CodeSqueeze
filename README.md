@@ -124,6 +124,8 @@ Version 1 accepts only this field and limits the file to 16 KiB. Unknown keys, u
 
 ### Workspace
 
+Build and run the reproducible offline suite with `cargo run --locked --release -p cs-benchmark -- run markdown`. The suite measures evidence preservation, source retrieval and session continuity against their respective baselines. See the [benchmark guide](docs/benchmarks/phase12-platform.md) for JSON export, model result grading and the optional context-mode comparison.
+
 `cs-cli` handles arguments, rendering and process exit codes. `cs-core` exposes typed, terminal-independent diagnostics. `cs-config` owns per-platform path resolution and schema validation. It uses the TOML parser to handle configuration syntax and reports errors without including file contents.
 
 - [Engineering blueprint and reading order](contextsqueeze_docs/README.md)

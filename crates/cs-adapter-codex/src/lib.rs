@@ -14,7 +14,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const TOOLS: &[&str] = &["context", "search", "symbol", "project"];
+const TOOLS: &[&str] = cs_adapter_api::MCP_TOOLS;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {

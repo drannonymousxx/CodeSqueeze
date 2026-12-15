@@ -17,6 +17,7 @@ MODERN = {
     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
     "io.modelcontextprotocol/clientCapabilities": {},
 }
+TOOLS = {"context", "search", "symbol", "project", "session_save", "session_resume", "session_forget"}
 
 
 class Client:
@@ -88,10 +89,10 @@ class Client:
     def notify(self, method, params=None):
         self.send({"jsonrpc": "2.0", "method": method, "params": params or {}})
 
-    def initialize(self):
+    def initialize(self, client_name="release-smoke"):
         result = self.request("initialize", {
             "protocolVersion": "2025-11-25", "capabilities": {},
-            "clientInfo": {"name": "release-smoke", "version": "1"},
+            "clientInfo": {"name": client_name, "version": "1"},
         })["result"]
         assert result["protocolVersion"] == "2025-11-25"
         self.notify("notifications/initialized")
@@ -133,9 +134,7 @@ def exercise(binary, base):
     with Client(binary, root, env) as c:
         assert c.request("tools/list")["error"]["code"] == -32000
         c.initialize()
-        assert {t["name"] for t in c.request("tools/list")["result"]["tools"]} == {
-            "context", "search", "symbol", "project",
-        }
+        assert {t["name"] for t in c.request("tools/list")["result"]["tools"]} == TOOLS
         assert payload(c.call("project")) == {"index": "missing", "git": {"status": "absent"}}
         assert c.call("search", {"query": "ledger"})["result"]["isError"]
         assert payload(c.call("context", {"query": "ledger"}))["evidence"] == []
@@ -288,7 +287,7 @@ def main(executable):
     binary = Path(executable).resolve(strict=True)
     with tempfile.TemporaryDirectory() as temp:
         exercise(binary, Path(temp))
-    print("MCP release smoke passed: legacy and modern lifecycle, four tools, parity, limits, cancellation, timeout, recovery, EOF and broken pipe")
+    print("MCP release smoke passed: legacy and modern lifecycle, tool discovery, parity, limits, cancellation, timeout, recovery, EOF and broken pipe")
 
 
 if __name__ == "__main__":

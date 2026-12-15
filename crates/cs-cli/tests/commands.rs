@@ -188,6 +188,8 @@ fn doctor_validates_config_and_redacts_input() {
         "schema_version = 'private-value'",
         "private-value =",
         "schema_version=1\nprivate-value=1",
+        "schema_version=1\nsession_max_age_days=0",
+        "schema_version=1\nsession_max_entries=33",
     ] {
         fs::write(&file, contents).unwrap();
         let error = String::from_utf8(f.run(&["doctor"], 1).stderr).unwrap();

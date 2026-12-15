@@ -12,7 +12,7 @@ import threading
 import time
 import tomllib
 
-from mcp_smoke import Client, fixture_env, payload
+from mcp_smoke import TOOLS, Client, fixture_env, payload
 
 
 BASE = b"""# Preserve this comment and the spacing below.
@@ -29,7 +29,6 @@ TOKEN = "synthetic-only"
 [analytics]
 enabled = false
 """
-TOOLS = {"context", "search", "symbol", "project"}
 
 
 class Fixture:
@@ -126,7 +125,7 @@ def real_codex(f, launch):
             child.wait(timeout=8)
         reader.join(timeout=2)
         child.stdout.close()
-    print("Installed Codex parsed the entry, initialized MCP, listed four tools and called project")
+    print("Installed Codex parsed the entry, initialized MCP, listed the repository and session tools and called project")
 
 
 def exercise(base, binary, codex):

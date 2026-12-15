@@ -245,7 +245,9 @@ dependencies = [
  "cs-parser-python",
  "cs-parser-rust",
  "cs-parser-ts",
+ "cs-session",
  "cs-storage",
+ "serde_json",
  "tempfile",
 ]
 
@@ -278,6 +280,7 @@ name = "cs-mcp"
 version = "0.1.0"
 dependencies = [
  "cs-core",
+ "cs-session",
  "serde_json",
 ]
 
@@ -311,6 +314,13 @@ dependencies = [
  "cs-parser",
  "tree-sitter-javascript",
  "tree-sitter-typescript",
+]
+
+[[package]]
+name = "cs-session"
+version = "0.1.0"
+dependencies = [
+ "serde",
 ]
 
 [[package]]

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added checkout-scoped session handoffs with source revalidation, revision checks, and local retention for Codex, Claude Code, and Gemini CLI.
+
 - Added Gemini CLI setup, health checks and conflict-aware uninstall and restore for a user-scope MCP registration.
 
 - Added Claude Code local MCP setup, health checks and conflict-aware uninstall and restore.

@@ -2,7 +2,7 @@ use crate::{Error, Result};
 use rusqlite::{Connection, OptionalExtension, TransactionBehavior};
 
 const APP_ID: i64 = 0x4353515a;
-pub(crate) const VERSION: i64 = 2;
+pub(crate) const VERSION: i64 = 3;
 
 pub(crate) fn prepare(db: &mut Connection, root: &[u8], initialize: bool) -> Result<()> {
     let mode = if initialize {
@@ -34,6 +34,10 @@ pub(crate) fn prepare(db: &mut Connection, root: &[u8], initialize: bool) -> Res
     if initialize && version < 2 {
         tx.execute_batch(include_str!("v2.sql"))?;
         tx.pragma_update(None, "user_version", 2)?;
+    }
+    if initialize && version < 3 {
+        tx.execute_batch(include_str!("v3.sql"))?;
+        tx.pragma_update(None, "user_version", 3)?;
     }
     tx.commit()?;
     Ok(())

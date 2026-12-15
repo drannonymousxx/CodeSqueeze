@@ -1,5 +1,5 @@
 //! Per-checkout index lifecycle.
-use crate::AppPaths;
+use crate::{AppPaths, SessionPolicy};
 use cs_storage::{Changes, Error, Result, Store};
 use std::{
     fs, io,
@@ -28,6 +28,7 @@ pub struct Project {
     pub(crate) root: PathBuf,
     database: PathBuf,
     pub(crate) identity: Vec<u8>,
+    pub(crate) retention: SessionPolicy,
 }
 
 fn root_bytes(path: &Path) -> Vec<u8> {
@@ -96,7 +97,18 @@ impl Project {
             root,
             database: data.join(name),
             identity,
+            retention: SessionPolicy::default(),
         })
+    }
+
+    /// Apply validated local handoff retention.
+    pub fn with_session_policy(mut self, retention: SessionPolicy) -> Self {
+        self.retention = retention;
+        self
+    }
+
+    pub(crate) fn has_database(&self) -> io::Result<bool> {
+        self.database.try_exists()
     }
 
     pub(crate) fn store(&self, create: bool, write: bool) -> Result<Store> {
@@ -212,7 +224,9 @@ impl Project {
     }
     /// Reclaim unused space in this checkout's existing database.
     pub fn gc(&self) -> Result<()> {
-        self.store(false, true)?.gc()
+        let mut store = self.store(false, true)?;
+        store.prune_sessions(crate::sessions::retention(self.retention)?)?;
+        store.gc()
     }
 }
 

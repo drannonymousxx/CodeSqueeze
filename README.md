@@ -94,6 +94,10 @@ From the project, run `contextsqueeze setup claude --dry-run` and then `contexts
 
 From the checkout, run `contextsqueeze setup gemini --dry-run` to preview the user-scope registration, then `contextsqueeze setup gemini`. Use `contextsqueeze doctor gemini` to check it. The [Gemini CLI guide](docs/integrations/gemini.md) covers profiles, backups, uninstall and restore.
 
+### Continue in another agent
+
+Ask one agent to save a named handoff with references from `context`, then ask another agent configured for the same checkout to resume that ID. Resume verifies the source ranges against the current files. The note remains unverified. See [session handoffs](docs/integrations/sessions.md) for commands and retention.
+
 ### Local configuration
 
 `paths` prints the config file and data directory as quoted, escaped paths. Each base below contains a `contextsqueeze` subdirectory. The config file is named `config.toml`.

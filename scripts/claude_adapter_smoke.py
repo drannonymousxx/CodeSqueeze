@@ -10,7 +10,7 @@ import sys
 import tempfile
 import threading
 
-from mcp_smoke import Client, fixture_env, payload
+from mcp_smoke import TOOLS, Client, fixture_env, payload
 
 
 BASE = b'''{
@@ -20,7 +20,6 @@ BASE = b'''{
   "projects": {}
 }
 '''
-TOOLS = {"context", "search", "symbol", "project"}
 QUERY = "terminalorchid"
 
 
@@ -81,7 +80,7 @@ def real_host(fixture):
     output = fixture.run("mcp", "get", "contextsqueeze", binary=fixture.claude)
     assert "Connected" in output, output
     call_through_host(fixture)
-    print("Installed Claude recognized and connected to the local entry, listed the four MCP tools, and called project and search")
+    print("Installed Claude recognized and connected to the local entry, listed the repository and session tools, and called project and search")
 
 
 def call_through_host(fixture):

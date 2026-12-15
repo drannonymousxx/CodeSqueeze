@@ -14,7 +14,9 @@ cs-graph = { path = "../cs-graph" }
 cs-config = { path = "../cs-config" }
 cs-index = { path = "../cs-index" }
 cs-storage = { path = "../cs-storage" }
+cs-session = { path = "../cs-session" }
 blake3 = { version = "1", features = ["pure"] }
+serde_json = "1"
 
 [dev-dependencies]
 tempfile = "3"

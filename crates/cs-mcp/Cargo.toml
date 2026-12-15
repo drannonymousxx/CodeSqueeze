@@ -6,4 +6,5 @@ publish = false
 
 [dependencies]
 cs-core = { path = "../cs-core" }
+cs-session = { path = "../cs-session" }
 serde_json = "1"

@@ -31,8 +31,8 @@ Commands:
              Serve repository tools over MCP stdio
   inspect P  Show syntax and imports for an indexed relative path
   git [P]    Show Git changes, recent revisions and co-changes, optionally for a path
-  clean      Clear the current directory's index
-  gc         Reclaim unused space in the current directory's index
+  clean      Clear the current directory's index and session handoffs
+  gc         Prune session handoffs and reclaim unused index space
 
 Options:
   -h, --help    Show this help
@@ -84,8 +84,10 @@ pub fn run(args: impl Iterator<Item = OsString>, out: &mut impl Write) -> Result
             return Err(Error::Usage);
         }
         let paths = AppPaths::discover().map_err(Error::Application)?;
-        diagnose(&paths).map_err(Error::Application)?;
-        let project = cs_core::project::Project::locate(&paths, &root).map_err(Error::Index)?;
+        let health = diagnose(&paths).map_err(Error::Application)?;
+        let project = cs_core::project::Project::locate(&paths, &root)
+            .map_err(Error::Index)?
+            .with_session_policy(health.sessions);
         return cs_mcp::serve(project, out).map_err(Error::Output);
     }
     if first.as_deref() == Some(std::ffi::OsStr::new("context")) {
@@ -133,9 +135,10 @@ pub fn run(args: impl Iterator<Item = OsString>, out: &mut impl Write) -> Result
         }
         Some(op @ ("index" | "search" | "clean" | "gc" | "inspect")) => {
             let paths = AppPaths::discover().map_err(Error::Application)?;
-            cs_core::diagnose(&paths).map_err(Error::Application)?;
+            let health = cs_core::diagnose(&paths).map_err(Error::Application)?;
             let project = cs_core::project::Project::locate(&paths, std::path::Path::new("."))
-                .map_err(Error::Index)?;
+                .map_err(Error::Index)?
+                .with_session_policy(health.sessions);
             match (op, query) {
                 ("index", _) => {
                     let (stats, changes) = project.index().map_err(Error::Index)?;

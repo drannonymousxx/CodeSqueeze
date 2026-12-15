@@ -11,7 +11,7 @@ import tempfile
 import threading
 import time
 
-from mcp_smoke import Client, fixture_env, payload
+from mcp_smoke import TOOLS, Client, fixture_env, payload
 
 
 BASE = b'''{
@@ -22,7 +22,6 @@ BASE = b'''{
 }
 '''
 QUERY = "amberterminal"
-TOOLS = {"context", "search", "symbol", "project"}
 
 
 class Fixture:
@@ -219,7 +218,7 @@ def exercise(f):
         assert any("contextsqueeze:" in line and " - Connected" in line for line in result.splitlines()), result
         print(f"Gemini CLI {f.gemini('--version').strip()} connected to the registered release MCP process")
         host_tools(f)
-        print("Gemini CLI discovered all four tools and called project and search through the registration")
+        print("Gemini CLI discovered the repository and session tools and called project and search through the registration")
         f.config.write_bytes(configured)
 
     f.config.write_bytes(configured.replace(b'"enabled": false', b'"enabled": true'))

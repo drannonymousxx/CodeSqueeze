@@ -1,5 +1,6 @@
 //! Local MCP stdio integration over the existing ContextSqueeze project.
 #![forbid(unsafe_code)]
+mod handoff;
 mod session;
 mod tools;
 mod wire;

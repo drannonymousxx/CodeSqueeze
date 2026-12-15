@@ -1,3 +1,4 @@
+use crate::handoff;
 use cs_core::{
     IndexError,
     project::{IndexState, Project},
@@ -26,6 +27,7 @@ pub(super) enum Tool {
         limit: u16,
     },
     Project,
+    Session(handoff::Request),
 }
 
 pub(super) struct Call {
@@ -38,7 +40,7 @@ pub(super) enum CallError {
     Arguments(&'static str),
 }
 
-fn string(max: u16) -> Value {
+pub(super) fn string(max: u16) -> Value {
     json!({"type":"string","minLength":1,"maxLength":max})
 }
 
@@ -46,7 +48,7 @@ fn integer(min: u64, max: u64, default: u64) -> Value {
     json!({"type":"integer","minimum":min,"maximum":max,"default":default})
 }
 
-fn schema(name: &str, description: &str, required: &[&str], mut fields: Value) -> Value {
+pub(super) fn schema(name: &str, description: &str, required: &[&str], mut fields: Value) -> Value {
     fields["timeout_ms"] = integer(1, MAX_TIMEOUT_MS, DEFAULT_TIMEOUT_MS);
     json!({
         "name": name, "description": description,
@@ -55,21 +57,39 @@ fn schema(name: &str, description: &str, required: &[&str], mut fields: Value) -
 }
 
 pub(super) fn list() -> Value {
-    json!({"tools":[
-        schema("context", "Refresh the local index and return ranked source with provenance and continuation.",
-            &["query"], json!({"query":string(512),
+    let mut tools = vec![
+        schema(
+            "context",
+            "Refresh the local index and return ranked source with provenance and continuation.",
+            &["query"],
+            json!({"query":string(512),
                 "budget":integer(retrieval::MIN_BUDGET as u64, retrieval::MAX_BUDGET as u64, retrieval::DEFAULT_BUDGET as u64),
-                "continuation":string(67)})),
-        schema("search", "Find paths matching a literal phrase in the last committed index.",
-            &["query"], json!({"query":string(512),"limit":integer(1, MAX_PATHS.into(), MAX_PATHS.into())})),
-        schema("symbol", "Read facts and resolved local imports for an indexed relative file path.",
-            &["path"], json!({"path":string(4096),"limit":integer(1, MAX_FACTS.into(), 64)})),
-        schema("project", "Report index readiness and local Git HEAD without returning absolute paths.",
-            &[], json!({})),
-    ]})
+                "continuation":string(67)}),
+        ),
+        schema(
+            "search",
+            "Find paths matching a literal phrase in the last committed index.",
+            &["query"],
+            json!({"query":string(512),"limit":integer(1, MAX_PATHS.into(), MAX_PATHS.into())}),
+        ),
+        schema(
+            "symbol",
+            "Read facts and resolved local imports for an indexed relative file path.",
+            &["path"],
+            json!({"path":string(4096),"limit":integer(1, MAX_FACTS.into(), 64)}),
+        ),
+        schema(
+            "project",
+            "Report index readiness and local Git HEAD without returning absolute paths.",
+            &[],
+            json!({}),
+        ),
+    ];
+    tools.extend(handoff::schemas());
+    json!({"tools":tools})
 }
 
-fn text(arguments: &mut Map<String, Value>, key: &str, max: usize) -> Option<String> {
+pub(super) fn text(arguments: &mut Map<String, Value>, key: &str, max: usize) -> Option<String> {
     match arguments.remove(key)? {
         Value::String(text)
             if !text.trim().is_empty() && text.len() <= max && !text.contains('\0') =>
@@ -119,7 +139,9 @@ pub(super) fn parse(mut params: Map<String, Value>) -> Result<Call, CallError> {
     let name = name
         .as_str()
         .ok_or(CallError::Envelope("Expected a tool name string"))?;
-    if !matches!(name, "context" | "search" | "symbol" | "project") {
+    if !matches!(name, "context" | "search" | "symbol" | "project")
+        && !handoff::NAMES.contains(&name)
+    {
         return Err(CallError::Envelope("Unknown tool"));
     }
     let timeout_ms = number(
@@ -171,7 +193,8 @@ pub(super) fn parse(mut params: Map<String, Value>) -> Result<Call, CallError> {
                 .ok_or(CallError::Arguments("path"))?,
             limit: number(&mut args, "limit", 1, MAX_FACTS.into(), 64)? as u16,
         },
-        _ => Tool::Project,
+        "project" => Tool::Project,
+        _ => Tool::Session(handoff::parse(name, &mut args)?),
     };
     if !args.is_empty() {
         return Err(CallError::Arguments("unexpected tool argument"));
@@ -203,7 +226,7 @@ pub(super) fn execute(
                 let s = item.signals;
                 json!({
                     "path":item.path,"start_byte":item.range.start,"end_byte":item.range.end,
-                    "text":item.text,"score":item.score,"syntax_boundary":item.syntax_boundary,
+                    "text":item.text,"source_hash":item.source_hash,"score":item.score,"syntax_boundary":item.syntax_boundary,
                     "parsed":item.parsed,"truncated":item.truncated,
                     "signals":{"lexical_terms":s.lexical_terms,"exact_symbols":s.exact_symbols,
                         "references":s.references,"dependency":s.dependency,"current_change":s.current_change,
@@ -249,5 +272,6 @@ pub(super) fn execute(
             };
             Ok(json!({"index":index,"git":git}))
         }
+        Tool::Session(request) => handoff::execute(project, request, cancel),
     }
 }

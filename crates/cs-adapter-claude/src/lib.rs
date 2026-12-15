@@ -12,7 +12,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-const TOOLS: &[&str] = &["context", "search", "symbol", "project"];
+const TOOLS: &[&str] = cs_adapter_api::MCP_TOOLS;
 const NAME: &str = "contextsqueeze";
 const MAX_CONFIG: usize = 1024 * 1024;
 const MAX_BACKUP: usize = 8 * 1024 * 1024;

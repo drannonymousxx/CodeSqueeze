@@ -3,10 +3,11 @@
 pub mod git;
 pub mod project;
 pub mod retrieval;
+pub mod sessions;
 mod syntax;
 pub use cs_storage::Error as IndexError;
 
-pub use cs_config::{AppPaths, ConfigSource, Error};
+pub use cs_config::{AppPaths, ConfigSource, Error, SessionPolicy};
 use std::{fs, io};
 
 /// Read-only health observations for the currently implemented components.
@@ -14,6 +15,7 @@ use std::{fs, io};
 pub struct Health {
     /// Source of the validated version-one settings.
     pub config: ConfigSource,
+    pub sessions: SessionPolicy,
     /// Whether the resolved data directory already exists.
     pub data_exists: bool,
 }
@@ -28,7 +30,8 @@ pub fn diagnose(paths: &AppPaths) -> Result<Health, Error> {
         Err(e) => return Err(Error::Filesystem("inspect data directory", e.kind())),
     };
     Ok(Health {
-        config,
+        config: config.source,
+        sessions: config.sessions,
         data_exists,
     })
 }

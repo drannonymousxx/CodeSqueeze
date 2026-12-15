@@ -10,6 +10,17 @@ mod windows;
 
 use std::path::Path;
 
+/// Tools furnished by the shared release MCP server.
+pub const MCP_TOOLS: &[&str] = &[
+    "context",
+    "search",
+    "symbol",
+    "project",
+    "session_save",
+    "session_resume",
+    "session_forget",
+];
+
 /// Features the adapter provides. Connectivity is reported separately by doctor.
 #[derive(Clone, Copy)]
 pub struct Capabilities {

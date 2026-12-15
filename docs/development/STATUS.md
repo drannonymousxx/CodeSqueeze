@@ -264,7 +264,7 @@ The Windows Codex fixture on the same release binary measured 366.32, 883.48, 72
 
 ## Phase 9 — PASS
 
-The [Gemini CLI guide](../integrations/gemini.md) documents user-scope setup, doctor, uninstall and restore. The [architecture decision](../adr/0008-gemini-cli-adapter.md) records the settings and recovery boundaries. The fresh-machine setup, real host use and rollback gate passed. Phases 10–17 are NOT STARTED.
+The [Gemini CLI guide](../integrations/gemini.md) documents user-scope setup, doctor, uninstall and restore. The [architecture decision](../adr/0008-gemini-cli-adapter.md) records the settings and recovery boundaries. The fresh-machine setup, real host use and rollback gate passed.
 
 ### Local validation
 
@@ -295,3 +295,7 @@ Run `python -B scripts/gemini_adapter_smoke.py <release-executable> --benchmark`
 |---|---:|---:|---:|---:|---:|
 | Windows x86-64 | 371.34 ms | 925.73 ms | 734.96 ms | 703.74 ms | 659.26 ms |
 | Ubuntu WSL2 x86-64 | 3.40 ms | 56.66 ms | 13.21 ms | 13.77 ms | 57.68 ms |
+
+## Phase 10 — PARTIAL
+
+The [session handoff guide](../integrations/sessions.md) documents save, resume, forget and retention. The [storage decision](../adr/0009-session-handoffs.md) records the project identity, schema 3 migration and stale-source handling. The competitive runner and model task-quality comparison belong to Phase 12 in the engineering blueprint. This phase measures handoff correctness and local costs on a deterministic fixture. Native acceptance is pending. Phases 11–17 are NOT STARTED.

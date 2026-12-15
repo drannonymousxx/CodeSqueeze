@@ -44,11 +44,37 @@ impl std::error::Error for Error {}
 
 const MAX_BYTES: u64 = 16 * 1024;
 
+/// Retention for explicit session handoffs, independent of index retention.
+#[derive(Clone, Copy, Debug)]
+pub struct SessionPolicy {
+    pub max_age_days: u16,
+    pub max_entries: u16,
+}
+
+impl Default for SessionPolicy {
+    fn default() -> Self {
+        Self {
+            max_age_days: 14,
+            max_entries: 16,
+        }
+    }
+}
+
+pub struct Settings {
+    pub source: ConfigSource,
+    pub sessions: SessionPolicy,
+}
+
 /// Load optional global settings. Only a missing file selects built-in defaults.
-pub fn load(path: &Path) -> Result<ConfigSource, Error> {
+pub fn load(path: &Path) -> Result<Settings, Error> {
     let metadata = match fs::symlink_metadata(path) {
         Ok(metadata) => metadata,
-        Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(ConfigSource::Defaults),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {
+            return Ok(Settings {
+                source: ConfigSource::Defaults,
+                sessions: SessionPolicy::default(),
+            });
+        }
         Err(e) => return Err(Error::Filesystem("inspect config file", e.kind())),
     };
     if !metadata.is_file() {
@@ -68,8 +94,34 @@ pub fn load(path: &Path) -> Result<ConfigSource, Error> {
         .get("schema_version")
         .and_then(toml::Value::as_integer)
     {
-        Some(1) if fields.len() == 1 => Ok(ConfigSource::File),
-        Some(1) => Err(Error::Invalid("unknown setting for schema version 1")),
+        Some(1) => {
+            if fields.keys().any(|key| {
+                !matches!(
+                    key.as_str(),
+                    "schema_version" | "session_max_age_days" | "session_max_entries"
+                )
+            }) {
+                return Err(Error::Invalid("unknown setting for schema version 1"));
+            }
+            let fallback = SessionPolicy::default();
+            let bounded = |key: &str, default, max| match fields.get(key) {
+                None => Ok(default),
+                Some(value) => value
+                    .as_integer()
+                    .and_then(|n| u16::try_from(n).ok())
+                    .filter(|n| (1..=max).contains(n))
+                    .ok_or(Error::Invalid(
+                        "expected session age in 1..=90 days and entries in 1..=32",
+                    )),
+            };
+            Ok(Settings {
+                source: ConfigSource::File,
+                sessions: SessionPolicy {
+                    max_age_days: bounded("session_max_age_days", fallback.max_age_days, 90)?,
+                    max_entries: bounded("session_max_entries", fallback.max_entries, 32)?,
+                },
+            })
+        }
         Some(_) => Err(Error::Invalid("unsupported schema version")),
         None => Err(Error::Invalid("expected integer schema_version")),
     }

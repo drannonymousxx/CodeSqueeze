@@ -86,8 +86,20 @@ impl Sources {
 
     /// Read at most one MiB from a regular file beneath the checkout.
     pub fn read(&self, key: &str) -> io::Result<Option<Vec<u8>>> {
+        self.read_key(key, None)
+    }
+
+    /// Recheck current ignore rules for a previously selected source without scanning siblings.
+    pub fn read_visible(&self, root: &Path, key: &str) -> io::Result<Option<Vec<u8>>> {
+        self.read_key(key, Some(root))
+    }
+
+    fn read_key(&self, key: &str, root: Option<&Path>) -> io::Result<Option<Vec<u8>>> {
         let mut parts = key.split('/').peekable();
         let mut parent = None;
+        let mut path = root.map(Path::to_path_buf);
+        let mut ignores = Vec::new();
+        let mut ignore_bytes = 0;
         if key.len() > 4096 || parts.clone().count() > 65 {
             return Err(io::ErrorKind::InvalidInput.into());
         }
@@ -99,6 +111,13 @@ impl Sources {
                 return Err(io::ErrorKind::InvalidInput.into());
             }
             let dir = parent.as_ref().unwrap_or(&self.0);
+            if let Some(path) = path.as_mut() {
+                ignores.extend(rules::load(dir, path, &mut ignore_bytes)?);
+                path.push(name);
+                if ignored(&ignores, path, parts.peek().is_some()) {
+                    return Ok(None);
+                }
+            }
             if parts.peek().is_none() {
                 // Reject reparse points before opening, as in the scanner.
                 let meta = dir.symlink_metadata(name)?;
@@ -111,6 +130,15 @@ impl Sources {
         }
         Ok(None)
     }
+}
+
+fn ignored(rules: &[Gitignore], path: &Path, directory: bool) -> bool {
+    rules
+        .iter()
+        .rev()
+        .map(|rule| rule.matched(path, directory))
+        .find(|rule| !rule.is_none())
+        .is_some_and(|rule| rule.is_ignore())
 }
 
 /// Scan a canonical checkout root. Errors and cancellation abort the caller's transaction.
@@ -176,13 +204,7 @@ fn walk<E: From<io::Error>>(
             return Err(io::Error::new(io::ErrorKind::QuotaExceeded, "relative path limit").into());
         }
         let full = root.join(&rel);
-        if rules
-            .iter()
-            .rev()
-            .map(|r| r.matched(&full, meta.is_dir()))
-            .find(|m| !m.is_none())
-            .is_some_and(|m| m.is_ignore())
-        {
+        if ignored(rules, &full, meta.is_dir()) {
             continue;
         }
         if meta.is_dir() {

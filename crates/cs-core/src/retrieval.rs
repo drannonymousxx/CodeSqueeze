@@ -31,6 +31,7 @@ pub struct Request<'a> {
 #[derive(Debug, PartialEq, Eq)]
 pub struct Evidence {
     pub path: String,
+    pub source_hash: String,
     pub range: Range<usize>,
     pub text: String,
     pub score: i32,
@@ -234,6 +235,9 @@ impl Project {
             page.used_bytes += body.len();
             page.evidence.push(Evidence {
                 path: candidate.path,
+                source_hash: blake3::Hash::from_bytes(candidate.file.hash)
+                    .to_hex()
+                    .to_string(),
                 truncated: range.len() < text.len(),
                 range,
                 text: body.to_owned(),

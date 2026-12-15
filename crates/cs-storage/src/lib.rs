@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 pub mod retrieval;
 mod schema;
+pub mod sessions;
 mod structure;
 use rusqlite::{
     Connection, OpenFlags, OptionalExtension, Transaction, TransactionBehavior, params,
@@ -132,11 +133,15 @@ impl Store {
 
     /// Clear only the selected project's derived records, atomically.
     pub fn clean(&mut self) -> Result<usize> {
+        self.0.pragma_update(None, "secure_delete", true)?;
         let tx = self
             .0
             .transaction_with_behavior(TransactionBehavior::Immediate)?;
         tx.execute("INSERT INTO terms(terms) VALUES('delete-all')", [])?;
         let n = tx.execute("DELETE FROM files", [])?;
+        if sessions::available(&tx)? {
+            tx.execute("DELETE FROM handoffs", [])?;
+        }
         tx.commit()?;
         Ok(n)
     }

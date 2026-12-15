@@ -1,3 +1,4 @@
+mod adapter;
 mod context;
 use cs_core::{AppPaths, ConfigSource, diagnose};
 use std::{
@@ -12,6 +13,16 @@ Commands:
   version    Show the application version
   paths      Show global configuration and data locations
   doctor     Validate local configuration and inspect the data directory
+  detect codex
+             Report Codex and its ContextSqueeze configuration
+  setup [codex] [--root DIRECTORY] [--dry-run]
+             Configure Codex to launch the local ContextSqueeze server
+  doctor codex
+             Check the Codex configuration and verify MCP connectivity
+  uninstall codex
+             Remove the managed MCP entry
+  restore codex
+             Restore the configuration from before the last adapter mutation
   index      Refresh the index for the current directory
   search Q   Find indexed paths matching one literal phrase
   context Q [--budget BYTES] [--continue HANDLE]
@@ -29,6 +40,7 @@ Options:
 
 pub enum Error {
     Usage,
+    Adapter(cs_adapter_codex::Error),
     Application(cs_core::Error),
     Index(cs_core::IndexError),
     Git(cs_core::git::Error),
@@ -39,6 +51,7 @@ impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Usage => f.write_str("invalid command or arguments. Run contextsqueeze --help"),
+            Self::Adapter(error) => error.fmt(f),
             Self::Application(error) => error.fmt(f),
             Self::Index(error) => error.fmt(f),
             Self::Git(error) => error.fmt(f),
@@ -47,8 +60,17 @@ impl fmt::Display for Error {
     }
 }
 
-pub fn run(mut args: impl Iterator<Item = OsString>, out: &mut impl Write) -> Result<(), Error> {
+pub fn run(args: impl Iterator<Item = OsString>, out: &mut impl Write) -> Result<(), Error> {
+    let mut args = args.peekable();
     let first = args.next();
+    if let Some(command @ ("setup" | "detect" | "uninstall" | "restore")) =
+        first.as_deref().and_then(|s| s.to_str())
+    {
+        return adapter::dispatch(command, args, out);
+    }
+    if first.as_deref() == Some(std::ffi::OsStr::new("doctor")) && args.peek().is_some() {
+        return adapter::dispatch("doctor", args, out);
+    }
     if first.as_deref() == Some(std::ffi::OsStr::new("mcp")) {
         let root = match args.next() {
             None => std::path::PathBuf::from("."),

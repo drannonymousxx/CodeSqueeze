@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Codex detection, MCP setup, health checks, uninstall and conflict-aware config restore.
+
 - Added a local MCP stdio server for ranked context, indexed search, syntax facts and project status.
 
 - Added `context` for ranked source with byte budgets, provenance and continuation across result pages.

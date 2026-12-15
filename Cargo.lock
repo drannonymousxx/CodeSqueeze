@@ -162,9 +162,32 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
+name = "cs-adapter-api"
+version = "0.1.0"
+
+[[package]]
+name = "cs-adapter-codex"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "cap-fs-ext",
+ "cap-std",
+ "cs-adapter-api",
+ "libc",
+ "rustix",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+ "toml",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "cs-cli"
 version = "0.1.0"
 dependencies = [
+ "cs-adapter-api",
+ "cs-adapter-codex",
  "cs-core",
  "cs-mcp",
 ]

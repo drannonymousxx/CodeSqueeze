@@ -197,7 +197,7 @@ The golden relevance and bounded retrieval gate passed. Phase 5 was accepted at 
 
 ## Phase 6 — PASS
 
-The [MCP guide](../integrations/mcp.md) covers the stdio entry point, four tools, current and legacy protocol flows and release client. The [stdio decision](../adr/0005-mcp-stdio.md) records the transport, cancellation and security design. The protocol and local release client gate passed. Phase 7 can begin. Phases 7–17 are NOT STARTED.
+The [MCP guide](../integrations/mcp.md) covers the stdio entry point, four tools, current and legacy protocol flows and release client. The [stdio decision](../adr/0005-mcp-stdio.md) records the transport, cancellation and security design. Phase 6 was accepted at commit `0ddd25d`.
 
 ### Validation
 
@@ -215,3 +215,22 @@ Run `python -B benchmarks/phase6_mcp.py <release-executable>`. The non-Git fixtu
 | Ubuntu WSL2 x86-64 | 0.281 / 0.412 ms | 1.660 / 2.225 ms | 4.228 / 6.662 ms |
 
 Warm indexed MCP search met the provisional 50 ms p50 and 200 ms p95 targets on this fixture. Windows Phase 5 context refresh latency, large checkouts and peak memory remain open. Individual native calls and SQLite lock waits can delay cooperative cancellation.
+
+## Phase 7 — PARTIAL
+
+The [Codex guide](../integrations/codex.md) documents detection, dry-run, setup, doctor, uninstall and restore. The [adapter decision](../adr/0006-codex-adapter.md) covers ownership, bounded backups, platform-specific atomic replacement and recovery. Native CI evidence is pending. Phases 8–17 are NOT STARTED.
+
+### Local validation
+
+Windows passed the six locked workspace gates listed under Phase 5 and 35 Rust tests. Ubuntu 24.04 WSL2 passed 40 Rust tests and the release build. Both passed the Phase 6 MCP process smoke and the isolated Codex adapter release fixture. The installed Windows Codex CLI 0.177.4 read the generated configuration through `mcp get`. Its isolated app-server launched ContextSqueeze, discovered four tools and successfully called `project`. The test used a disposable home, sanitized environment, disabled analytics and no model turn.
+
+The release fixture covers healthy detection and doctor, repeated setup, stale executable and root repair, startup failure, byte preservation, invalid TOML, edited or duplicate entries, exact restore and refusal to discard newer edits. Rust tests cover config and backup race handling, preserving displaced bytes, exclusive temporary-file collisions, refusing read-only paths and existing recovery artifacts, and Unix symlinks. Retrieval, indexing and MCP server source remain unchanged.
+
+### Release timings
+
+Run `python -B benchmarks/phase7_codex.py <release-executable>`. Each sample uses a fresh isolated home and starts the executable. Figures are medians of five runs after one warmup. Setup and doctor include the MCP child and its read-only project probe. The fixture does not invoke Codex or refresh a repository index during timing.
+
+| Environment | Detect | Setup | Repeat setup | Doctor | Uninstall |
+|---|---:|---:|---:|---:|---:|
+| Windows x86-64 | 373.91 ms | 860.14 ms | 689.85 ms | 678.46 ms | 580.43 ms |
+| Ubuntu WSL2 x86-64 | 4.79 ms | 94.80 ms | 16.80 ms | 16.50 ms | 107.46 ms |

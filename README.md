@@ -82,6 +82,10 @@ The [retrieval decision](docs/adr/0004-context-retrieval.md) describes limits, p
 
 Run `contextsqueeze mcp` from a checkout, or pass `--root DIRECTORY`. The local server exposes `context`, `search`, `symbol` and `project` over stdio. See the [MCP guide](docs/integrations/mcp.md) for the launch descriptor, protocol versions, tool inputs and release test.
 
+### Codex setup
+
+Run `contextsqueeze setup codex --dry-run` from the checkout to preview the change, then run `contextsqueeze setup codex` to install the MCP entry. Use `contextsqueeze doctor codex` to verify the connection. The [Codex guide](docs/integrations/codex.md) covers detection, backups, uninstall and restore.
+
 ### Local configuration
 
 `paths` prints the config file and data directory as quoted, escaped paths. Each base below contains a `contextsqueeze` subdirectory. The config file is named `config.toml`.

@@ -35,3 +35,4 @@ jobs:
             binary="$binary.exe"
           fi
           python scripts/mcp_smoke.py "$binary"
+          python -B scripts/codex_adapter_smoke.py "$binary"

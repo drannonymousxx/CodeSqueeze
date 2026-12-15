@@ -9,5 +9,7 @@ name = "contextsqueeze"
 path = "src/main.rs"
 
 [dependencies]
+cs-adapter-api = { path = "../cs-adapter-api" }
+cs-adapter-codex = { path = "../cs-adapter-codex" }
 cs-core = { path = "../cs-core" }
 cs-mcp = { path = "../cs-mcp" }

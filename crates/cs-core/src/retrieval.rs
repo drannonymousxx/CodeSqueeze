@@ -163,7 +163,7 @@ impl Project {
     ) -> Result<Page> {
         request.validate()?;
         checkpoint(cancel)?;
-        let (stats, _) = self.index_observing(cancel, observe.clone())?;
+        let (stats, _, mut db) = self.index_observing(cancel, observe)?;
         checkpoint(cancel)?;
         let git = if stats.files == 0 {
             Ok(None)
@@ -172,10 +172,6 @@ impl Project {
         };
         checkpoint(cancel)?;
         let git_unavailable = git.is_err();
-        let mut db = self.store(false, false)?;
-        if let Some(observe) = observe {
-            db.observe_cancellation(observe)?;
-        }
         let index = db.context_index()?;
         let terms = terms(request.task);
         let (mut candidates, candidates_limited) = rank::candidates(

@@ -145,20 +145,21 @@ impl Project {
         &self,
         cancelled: &std::sync::atomic::AtomicBool,
     ) -> Result<(Stats, Changes)> {
-        self.index_observing(cancelled, None)
+        let (stats, changes, _) = self.index_observing(cancelled, None)?;
+        Ok((stats, changes))
     }
 
     pub(crate) fn index_observing(
         &self,
         cancelled: &AtomicBool,
         observe: Option<Arc<AtomicBool>>,
-    ) -> Result<(Stats, Changes)> {
+    ) -> Result<(Stats, Changes, Store)> {
         active(cancelled)?;
         let mut store = self.store(true, true)?;
         if let Some(observe) = observe {
             store.observe_cancellation(observe)?;
         }
-        store.refresh(|snapshot| {
+        let (stats, changes) = store.refresh(|snapshot| {
             let stats = cs_index::scan(&self.root, cancelled, |path, text, hash| {
                 snapshot.record_source(path, text, hash, || {
                     let analysis = crate::syntax::parse(path, text, cancelled);
@@ -170,7 +171,8 @@ impl Project {
             })?;
             active(cancelled)?;
             Ok(stats)
-        })
+        })?;
+        Ok((stats, changes, store))
     }
     /// Inspect syntax and outgoing dependency edges in a single committed snapshot.
     pub fn structure(&self, path: &str) -> Result<cs_storage::Structure> {

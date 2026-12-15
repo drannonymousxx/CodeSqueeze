@@ -18,6 +18,8 @@ A continuation binds the next position to the checkout, task, budget, ranking ve
 
 Ranking profile 2 keeps the original scoring weights. If a ranked chunk would exceed the remaining budget, a declaration whose name matches a task term can contribute its first line. The range remains byte-faithful and is marked truncated with no complete syntax boundary. The next page starts with the same candidate so its fuller excerpt stays available. Earlier continuation handles must be regenerated after upgrading.
 
+Context retrieval starts its read transaction on the connection that committed the refresh. This avoids a second open and schema check while keeping the ranking reads in one committed snapshot.
+
 ## Limits
 
 No result proves that a repository lacks a symbol. Candidate windows, the index exclusion rules, lexical fallback, shallow history and bounded relationship discovery can omit hits. Whole-checkout refresh and Git status enumeration can dominate wall time, especially on Windows. Cancellation is cooperative around scans, candidate reads and packing. SQLite and individual native Git operations do not have a wall-clock deadline. There is no persistent ranking cache, schema migration or new runtime dependency.

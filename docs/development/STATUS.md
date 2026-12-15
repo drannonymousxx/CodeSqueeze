@@ -237,6 +237,27 @@ Run `python -B benchmarks/phase7_codex.py <release-executable>`. Each sample use
 | Windows x86-64 | 373.91 ms | 860.14 ms | 689.85 ms | 678.46 ms | 580.43 ms |
 | Ubuntu WSL2 x86-64 | 4.79 ms | 94.80 ms | 16.80 ms | 16.50 ms | 107.46 ms |
 
-## Phase 8 — PARTIAL
+## Phase 8 — PASS
 
-The [Claude Code guide](../integrations/claude.md) documents the local-scope adapter, isolated release fixture and benchmark. The [configuration decision](../adr/0007-claude-code-adapter.md) records the observed host schema, checked publication and entry-only restore. Native CI evidence is pending. Phases 9–17 are NOT STARTED.
+The [Claude Code guide](../integrations/claude.md) documents the local-scope adapter, isolated release fixture and benchmark. The [configuration decision](../adr/0007-claude-code-adapter.md) records the observed host schema, checked publication and entry-only restore. The isolated setup, host connectivity and rollback gate passed. Phase 9 can begin. Phases 9–17 are NOT STARTED.
+
+### Local validation
+
+Windows passed formatting, locked compilation, workspace tests, Clippy, documentation generation and a release build. Ubuntu WSL2 passed locked workspace tests and built its release executable. On both platforms the release MCP, Codex and Claude fixtures passed. The shared storage tests cover live-writer races before and after comparison, race recovery, temporary-file collisions and read-only paths. Claude-specific tests cover raw JSON preservation, duplicate keys, refusal to write a backup after a concurrent edit, stale binaries and roots, failed MCP startup, idempotency and restore across unrelated user edits.
+
+Installed Windows Claude Code 2.1.333 recognized and connected to the generated local entry through `claude mcp get` in both non-Git and Git fixtures. Its print client loaded the exact registered descriptor via `--mcp-config`, discovered all four tools and called project and search successfully against the real release server. The Messages endpoint was a disposable loopback fixture using synthetic credentials. The installed Codex CLI 0.177.4 also passed the isolated Phase 7 host acceptance after the shared adapter extraction. No live host config or credentials were used.
+
+### Native CI
+
+The [GitHub Actions matrix](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49573353396) passed on implementation commit `1481f4a`. Windows, Ubuntu and macOS passed the locked workspace gates, version smoke check and release process fixtures for MCP, Codex and Claude. The Ubuntu log recorded 43 Rust tests and the macOS log recorded 42.
+
+### Release timings
+
+Run `python -B benchmarks/phase8_claude.py <release-executable>`. Medians use five disposable configurations after a warmup. Timings include executable startup. Setup and doctor include an MCP probe. No Claude process is started by the benchmark.
+
+| Environment | Detect | Setup | Repeat setup | Doctor | Uninstall |
+|---|---:|---:|---:|---:|---:|
+| Windows x86-64 | 400.93 ms | 935.82 ms | 712.63 ms | 696.14 ms | 613.82 ms |
+| Ubuntu WSL2 x86-64 | 3.55 ms | 50.23 ms | 13.11 ms | 13.26 ms | 53.36 ms |
+
+The Windows Codex fixture on the same release binary measured 366.32, 883.48, 723.36, 689.71 and 608.40 ms respectively. An earlier Windows Claude run while builds were active was slower. The paired small-fixture measurements establish a baseline without attributing the wider Windows-to-WSL2 disparity.

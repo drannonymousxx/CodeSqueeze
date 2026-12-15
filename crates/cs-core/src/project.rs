@@ -187,7 +187,7 @@ impl Project {
     /// Search the committed snapshot with cancellation during SQLite work.
     pub fn search_cancellable(&self, phrase: &str, cancel: Arc<AtomicBool>) -> Result<Vec<String>> {
         active(&cancel)?;
-        let store = self.store(false, false)?;
+        let mut store = self.store(false, false)?;
         store.observe_cancellation(cancel)?;
         store.search(phrase)
     }

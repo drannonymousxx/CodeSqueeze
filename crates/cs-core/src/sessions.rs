@@ -123,7 +123,7 @@ impl Project {
         if !self.has_database()? {
             return Ok(None);
         }
-        let store = self.store(false, false)?;
+        let mut store = self.store(false, false)?;
         store.observe_cancellation(Arc::clone(&cancel))?;
         let Some(record) = store.resume_session(id, retention(self.retention)?)? else {
             return Ok(None);

@@ -123,7 +123,7 @@ impl Store {
 
     /// Interrupt SQLite VM work when a caller signals cancellation.
     pub fn observe_cancellation(
-        &self,
+        &mut self,
         flag: std::sync::Arc<std::sync::atomic::AtomicBool>,
     ) -> Result<()> {
         self.0.progress_handler(

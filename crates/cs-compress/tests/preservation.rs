@@ -482,3 +482,39 @@ fn deterministic_mixed_inputs_never_exceed_the_hard_budget() {
         }
     }
 }
+
+#[test]
+fn json_and_terminal_mutations_preserve_bounds_and_provenance() {
+    let seed = "{\"status\":\"échec\",\"details\":[1,2,3]}\r\n".as_bytes();
+    for pivot in 0..seed.len() {
+        for replacement in [0, b'\x1b', b'"', b'[', b'\\', 0xff] {
+            let mut source = seed.to_vec();
+            source[pivot] = replacement;
+            for format in [Format::Auto, Format::Json, Format::StackTrace] {
+                let options = Options {
+                    format,
+                    budget: MIN_BUDGET,
+                };
+                let result = compress(&source, options);
+                assert_eq!(result, compress(&source, options));
+                let Ok(report) = result else { continue };
+                assert!(report.output_bytes() <= MIN_BUDGET);
+                assert!(!report.body.contains(['\0', '\x1b']));
+                if report.format == Format::Json {
+                    assert!(serde_json::from_str::<Value>(&report.body).is_ok());
+                }
+                for segment in report.segments {
+                    let range = match segment {
+                        Segment::Retained { output, .. }
+                        | Segment::Repeated { output, .. }
+                        | Segment::Omitted { output, .. }
+                        | Segment::Excerpt { output, .. }
+                        | Segment::Notice { output } => output,
+                        Segment::JsonProjection => continue,
+                    };
+                    assert!(report.body.get(range).is_some());
+                }
+            }
+        }
+    }
+}

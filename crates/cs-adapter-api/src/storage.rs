@@ -298,8 +298,14 @@ fn replace_after_check(
     match (expected, staged) {
         (None, Some(staged)) => {
             // Publish a complete new file without overwriting a race winner.
-            dir.hard_link(&staged.name, dir, name)
-                .map_err(conflict_if_exists)?;
+            dir.hard_link(&staged.name, dir, name).map_err(|error| {
+                // Some filesystems report an access error for an existing link destination.
+                if dir.symlink_metadata(name).is_ok() {
+                    Error::Conflict
+                } else {
+                    conflict_if_exists(error)
+                }
+            })?;
         }
         (Some(_), Some(staged)) => {
             reserve(dir, recovery)?;

@@ -112,11 +112,14 @@ impl Project {
     }
 
     pub(crate) fn store(&self, create: bool, write: bool) -> Result<Store> {
+        let parent = self
+            .database
+            .parent()
+            .ok_or(Error::Invalid("invalid data location"))?;
+        if resolved_destination(parent)? != parent {
+            return Err(Error::Invalid("application data location changed"));
+        }
         if create {
-            let parent = self
-                .database
-                .parent()
-                .ok_or(Error::Invalid("invalid data location"))?;
             let mut builder = fs::DirBuilder::new();
             #[cfg(unix)]
             {

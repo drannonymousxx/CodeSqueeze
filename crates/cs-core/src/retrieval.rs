@@ -220,17 +220,28 @@ impl Project {
                 continue;
             }
             let text = std::str::from_utf8(&bytes).map_err(|_| Error::Incompatible)?;
-            let (range, syntax_boundary) = chunk::select(text, &candidate.file, &terms, max_chunk);
-            if range.is_empty() {
+            let (mut range, mut syntax_boundary) =
+                chunk::select(text, &candidate.file, &terms, max_chunk);
+            let mut chunk_hash = blake3::hash(text[range.clone()].as_bytes());
+            if range.is_empty() || chunks.contains(chunk_hash.as_bytes()) {
                 continue;
+            }
+            let remaining = request.budget - page.used_bytes;
+            let compacted = range.len() > remaining;
+            if compacted {
+                let Some(compact) =
+                    chunk::compact_declaration(text, &candidate.file, &terms, remaining)
+                else {
+                    page.continuation = Some(format!("{fingerprint}.{position}"));
+                    break;
+                };
+                range = compact;
+                chunk_hash = blake3::hash(text[range.clone()].as_bytes());
+                syntax_boundary = false;
             }
             let body = &text[range.clone()];
-            if !chunks.insert(*blake3::hash(body.as_bytes()).as_bytes()) {
+            if !chunks.insert(*chunk_hash.as_bytes()) {
                 continue;
-            }
-            if page.used_bytes + body.len() > request.budget {
-                page.continuation = Some(format!("{fingerprint}.{position}"));
-                break;
             }
             page.used_bytes += body.len();
             page.evidence.push(Evidence {
@@ -246,6 +257,11 @@ impl Project {
                 syntax_boundary,
                 parsed: candidate.file.parsed,
             });
+            if compacted {
+                // The continuation can return the full body for this declaration.
+                page.continuation = Some(format!("{fingerprint}.{position}"));
+                break;
+            }
         }
         page.recommend_source = page.source_changed
             || page

@@ -337,3 +337,9 @@ Windows and Ubuntu WSL2 each completed 308 deterministic trials with 301 success
 Windows passed the locked workspace gates. Ubuntu WSL2 passed workspace tests and the release build. The four new benchmark tests cover strict manifests, privacy and grading, subprocess timeout cleanup, Unicode checkout isolation and reproducible Git fixture commits.
 
 The [native CI matrix](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49645570069) passed on `c5d1808`. Windows passed 66 Rust tests, Ubuntu 71 and macOS 70. All three runners passed the locked workspace gates, the offline benchmark runner check and the release fixtures for MCP, Codex, Claude Code, Gemini CLI and cross-agent sessions. The reproducibility gate passed across two pinned repositories and multiple tasks. Phase 13 is ready. The tight-budget retrieval miss and Windows latency remain documented for hardening.
+
+## Phase 13 — PARTIAL
+
+The Phase 12 baseline at `05771d0` passed its final [native CI run](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49648598505). The Windows offline baseline rerun reproduced 301 successes and seven partial results across 308 trials with the published corpus digest. The narrow billing case exhausted 212 bytes before reaching a 114-byte invoice excerpt. A compact, source-faithful declaration now fits the remaining 44 bytes and the continuation starts from the full candidate.
+
+Phase 13 checks cover malformed protocol and parser inputs, output preview bounds, interrupted refresh, migration rollback, adapter conflicts, repository traversal limits and export publication. The [hardening checklist](phase13-hardening.md) tracks findings and acceptance. The full post-change measurements, dependency review and native validation are pending. Phase 14 remains unstarted.

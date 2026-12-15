@@ -146,3 +146,31 @@ fn malformed_marker_returns_a_redacted_error() {
     let error = inspect(d.path(), &ACTIVE).unwrap_err();
     assert!(!error.to_string().contains("private"));
 }
+
+#[test]
+fn a_large_binary_rename_is_file_level_evidence() {
+    let dir = tempdir().unwrap();
+    let repo = Repository::init(dir.path()).unwrap();
+    let original = dir.path().join("old blob.dat");
+    fs::write(&original, [0; 1024 * 1024]).unwrap();
+    let mut index = repo.index().unwrap();
+    index.add_path(Path::new("old blob.dat")).unwrap();
+    index.write().unwrap();
+    commit(&repo);
+    fs::rename(&original, dir.path().join("new blob.dat")).unwrap();
+
+    let snapshot = inspect(dir.path(), &ACTIVE).unwrap().unwrap();
+    let changes: Vec<_> = snapshot
+        .changes
+        .iter()
+        .map(|change| (change.path.as_str(), change.unstaged))
+        .collect();
+    assert_eq!(
+        changes,
+        [
+            ("new blob.dat", Some("untracked")),
+            ("old blob.dat", Some("deleted"))
+        ]
+    );
+    assert_eq!(snapshot.history.revisions[0].paths, ["old blob.dat"]);
+}

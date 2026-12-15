@@ -190,7 +190,7 @@ fn capped_lexical_results_keep_the_hit_on_a_long_unicode_line() {
         put(
             &root,
             &format!("{i:02}.txt"),
-            &format!("{} lantern {i} {}\n", "🌿".repeat(100), "x".repeat(100)),
+            &format!("{} LANTERN {i} {}\n", "🌿İ".repeat(100), "x".repeat(100)),
         );
     }
     let page = project
@@ -205,9 +205,51 @@ fn capped_lexical_results_keep_the_hit_on_a_long_unicode_line() {
     assert!(page.candidates_limited);
     assert_eq!(page.evidence.len(), 1);
     assert!(page.used_bytes <= 64);
-    assert!(page.evidence[0].text.contains("lantern"));
+    assert!(page.evidence[0].text.contains("LANTERN"));
     assert!(page.evidence[0].range.start > 0);
     assert!(page.continuation.is_some());
+}
+
+#[test]
+fn tight_page_preserves_a_later_declaration_and_continues_to_its_body() {
+    let (dir, project) = fixture();
+    let root = dir.path().join("checkout");
+    let source = concat!(
+        "from sensors import read_sensor\n\n",
+        "def filter_temperature(value):\n",
+        "    return read_sensor(value) + len('🌡️ temperature')\n",
+    );
+    put(&root, "temperature.py", source);
+    put(
+        &root,
+        "sensors.py",
+        "def read_sensor(value):\n    return value + 100\n",
+    );
+    let mut spec = Request {
+        budget: 90,
+        ..request("read_sensor temperature")
+    };
+    let page = project.context(&spec, &RUN).unwrap();
+    assert_eq!(page, project.context(&spec, &RUN).unwrap());
+    assert_eq!(page.evidence[0].path, "sensors.py");
+    let declaration = &page.evidence[1];
+    assert_eq!(declaration.path, "temperature.py");
+    assert_eq!(declaration.text, "def filter_temperature(value):");
+    assert_eq!(declaration.text, source[declaration.range.clone()]);
+    assert!(declaration.truncated && !declaration.syntax_boundary);
+    assert_eq!(
+        page.used_bytes,
+        page.evidence.iter().map(|e| e.text.len()).sum::<usize>()
+    );
+    assert!(page.used_bytes <= spec.budget);
+
+    spec.continuation = Some(page.continuation.as_deref().unwrap());
+    let next = project.context(&spec, &RUN).unwrap();
+    let body = &next.evidence[0];
+    assert_eq!(body.path, declaration.path);
+    assert_eq!(body.text, source[body.range.clone()]);
+    assert!(body.text.len() > declaration.text.len());
+    assert_ne!(next.continuation, page.continuation);
 }
 
 #[cfg(unix)]

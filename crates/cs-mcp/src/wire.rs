@@ -161,4 +161,26 @@ mod tests {
         assert_eq!(response["error"]["code"], -32002);
         assert_eq!(response["id"], "limit");
     }
+
+    #[test]
+    fn mutated_frames_cannot_consume_the_next_request() {
+        let valid = br#"{"jsonrpc":"2.0","id":9,"method":"tools/list"}"#;
+        for index in 0..valid.len() {
+            for replacement in [0, b' ', b'"', b'{', b'}', 0x7f, 0xff] {
+                let mut bytes = valid.to_vec();
+                bytes[index] = replacement;
+                bytes.push(b'\n');
+                bytes.extend_from_slice(valid);
+                bytes.push(b'\n');
+                let mut reader = io::BufReader::with_capacity(7, bytes.as_slice());
+                if let Err(response) = parse(read(&mut reader).unwrap().unwrap()) {
+                    assert!(response.is_null() || response["error"]["code"].is_number());
+                }
+                let request = parse(read(&mut reader).unwrap().unwrap()).ok().unwrap();
+                assert_eq!(request.id, Some(json!(9)));
+                assert_eq!(request.method, "tools/list");
+                assert!(read(&mut reader).unwrap().is_none());
+            }
+        }
+    }
 }

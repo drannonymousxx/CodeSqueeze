@@ -38,7 +38,7 @@ impl Default for Weights {
 }
 
 /// Ranking profile used in reports and continuation verification.
-pub const RANKING_VERSION: u8 = 1;
+pub const RANKING_VERSION: u8 = 2;
 
 /// Evidence available for a file. Counts describe the bounded candidate search.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]

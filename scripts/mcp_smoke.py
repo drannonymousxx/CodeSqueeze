@@ -145,7 +145,14 @@ def exercise(binary, base):
         marker = base / "ran"
         (root / "build.py").write_text(
             f"from pathlib import Path\nPath({str(marker)!r}).touch()\n", encoding="utf-8")
-        if os.name != "nt":
+        if os.name == "nt":
+            from _winapi import CreateJunction
+
+            outside = base / "external directory"
+            outside.mkdir()
+            (outside / "external.rs").write_text("fn external_secret() {}\n", encoding="utf-8")
+            CreateJunction(str(outside), str(root / "linked directory"))
+        else:
             outside = base / "external.rs"
             outside.write_text("fn external_secret() {}\n", encoding="utf-8")
             (root / "linked.rs").symlink_to(outside)

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Preserved matching declaration lines when a tight context budget could fit the declaration but deferred its full body.
+- Kept mixed-case matches visible in long Unicode lines, and added checks for redirected index paths, adapter write conflicts, and incomplete benchmark exports.
+
 - Added an offline benchmark platform with pinned fixtures, objective evidence scoring, and share-safe JSON and Markdown output.
 
 - Added deterministic output previews for logs, JSON, tests, lint diagnostics, and stack traces with explicit omission and critical-truncation reports.

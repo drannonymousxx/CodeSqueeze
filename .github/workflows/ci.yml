@@ -6,6 +6,17 @@ permissions:
   contents: read
 
 jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal
+      - run: cargo +stable install --locked cargo-deny --version 0.22.0
+      - run: cargo +stable deny --locked check advisories licenses
+
   check:
     strategy:
       fail-fast: false

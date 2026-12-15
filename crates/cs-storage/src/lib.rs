@@ -38,6 +38,8 @@ pub const SCHEMA_VERSION: i64 = schema::VERSION;
 impl Store {
     /// Initialize an empty database or open and validate an existing one.
     pub fn open(path: &Path, root: &[u8], create: bool, writable: bool) -> Result<Self> {
+        #[cfg(windows)]
+        reject_reparse_file(path)?;
         let mut flags = if writable {
             OpenFlags::SQLITE_OPEN_READ_WRITE
         } else {
@@ -151,6 +153,20 @@ impl Store {
         self.0
             .execute_batch("INSERT INTO terms(terms) VALUES('optimize'); VACUUM;")?;
         Ok(())
+    }
+}
+
+// The bundled Windows VFS does not expose the same link detection as the Unix VFS.
+#[cfg(windows)]
+fn reject_reparse_file(path: &Path) -> Result<()> {
+    use std::os::windows::fs::MetadataExt;
+
+    const REPARSE_POINT: u32 = 0x400;
+    match std::fs::symlink_metadata(path) {
+        Ok(meta) if meta.file_attributes() & REPARSE_POINT != 0 => Err(Error::Incompatible),
+        Ok(_) => Ok(()),
+        Err(e) if e.kind() == io::ErrorKind::NotFound => Ok(()),
+        Err(e) => Err(e.into()),
     }
 }
 

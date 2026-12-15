@@ -11,6 +11,8 @@ target/release/cs-benchmark run markdown --export benchmarks/results/phase12 --c
 
 Create `benchmarks/results` first, or choose another existing parent directory. Supply a new export directory for each run. On Windows use the `.exe` path and the actual Cargo target directory. `run json` writes the versioned trial data to stdout. Export writes JSON and Markdown from the same observations. `--quick` runs one trial per case and runner. Exit 3 means at least one infrastructure error, product error or timeout occurred. The report still includes all completed and failed trials. Evidence misses and partial results are valid outcomes.
 
+On current builds, the exporter flushes both reports to temporary files and publishes `results.json` last. If an interruption leaves a directory without `results.json`, rerun with a fresh destination.
+
 The shipped [version 1 manifest](../../benchmarks/phase12/corpus.json) pins two synthetic Python repositories through their file bytes, fixed Git metadata and a content digest. Both checkouts have an independent history and use new temporary directories. Ground truth and the program-output checks live in the manifest. Five retrieval tasks cover exact symbols, related files, cross-file dependencies, tests, ambiguity and a tracked working-tree edit. Two session tasks cover fresh retrieval, save, resume and stale-source checks. Five synthetic outputs cover logs, JSON, tests, lint and traces. Retrieval evaluates 256, 1,024 and 4,096 byte budgets.
 
 ## Runner contract

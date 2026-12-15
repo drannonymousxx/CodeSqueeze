@@ -137,3 +137,97 @@ fn upgrade_from_v1_preserves_search_and_backfills_once() {
         assert_eq!(writer.search("old").unwrap(), ["lib.rs"]);
     }
 }
+
+#[test]
+fn failed_later_migration_rolls_back_schema_and_fts() {
+    let dir = tempdir().unwrap();
+    let path = dir
+        .path()
+        .canonicalize()
+        .unwrap()
+        .join("interrupted.sqlite");
+    let db = Connection::open(&path).unwrap();
+    db.execute_batch(include_str!("../src/v1.sql")).unwrap();
+    db.execute_batch(
+        "PRAGMA application_id=0x4353515a; PRAGMA user_version=1;
+         INSERT INTO project VALUES(1,x'61',1);
+         INSERT INTO files VALUES(1,'lib.rs',zeroblob(32),12);
+         INSERT INTO terms(rowid,body) VALUES(1,'fn retained() {}');
+         CREATE TABLE handoffs(keep INTEGER); INSERT INTO handoffs VALUES(7);",
+    )
+    .unwrap();
+    assert!(Store::open(&path, b"a", true, true).is_err());
+    assert_eq!(
+        db.pragma_query_value(None, "user_version", |r| r.get::<_, i64>(0))
+            .unwrap(),
+        1
+    );
+    assert_eq!(
+        db.query_row(
+            "SELECT count(*) FROM sqlite_schema WHERE name='facts'",
+            [],
+            |r| r.get::<_, i64>(0)
+        )
+        .unwrap(),
+        0
+    );
+    assert_eq!(
+        db.query_row("SELECT keep FROM handoffs", [], |r| r.get::<_, i64>(0))
+            .unwrap(),
+        7
+    );
+    assert_eq!(
+        Store::open(&path, b"a", false, false)
+            .unwrap()
+            .search("retained")
+            .unwrap(),
+        ["lib.rs"]
+    );
+}
+
+#[test]
+fn process_exit_during_refresh_recovers_the_last_commit() {
+    const CHILD_DIR: &str = "CONTEXTSQUEEZE_TEST_REFRESH_EXIT_DIR";
+    if let Some(directory) = std::env::var_os(CHILD_DIR) {
+        let path = std::path::PathBuf::from(directory).join("state.sqlite");
+        let mut store = Store::open(&path, b"fixture", false, true).unwrap();
+        store
+            .refresh::<()>(|snapshot| {
+                snapshot.record("source.rs", "discarded", &[2; 32])?;
+                // Exit before SQLite can run any transaction destructor.
+                std::process::exit(71);
+            })
+            .unwrap();
+        return;
+    }
+
+    let dir = tempdir().unwrap();
+    let directory = dir.path().canonicalize().unwrap();
+    let path = directory.join("state.sqlite");
+    let mut store = Store::open(&path, b"fixture", true, true).unwrap();
+    store
+        .refresh(|snapshot| snapshot.record("source.rs", "committed", &[1; 32]))
+        .unwrap();
+    drop(store);
+    let child = std::process::Command::new(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "process_exit_during_refresh_recovers_the_last_commit",
+        ])
+        .env(CHILD_DIR, directory)
+        .output()
+        .unwrap();
+    assert_eq!(
+        child.status.code(),
+        Some(71),
+        "{}",
+        String::from_utf8_lossy(&child.stdout)
+    );
+    let mut store = Store::open(&path, b"fixture", false, true).unwrap();
+    assert_eq!(store.search("committed").unwrap(), ["source.rs"]);
+    assert!(store.search("discarded").unwrap().is_empty());
+    store
+        .refresh(|snapshot| snapshot.record("source.rs", "retried", &[3; 32]))
+        .unwrap();
+    assert_eq!(store.search("retried").unwrap(), ["source.rs"]);
+}

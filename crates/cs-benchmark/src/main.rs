@@ -124,15 +124,8 @@ fn run() -> std::result::Result<bool, String> {
             }
             let report = execute(&corpus, trials, commit).map_err(|e| e.to_string())?;
             if let Some(path) = export {
-                let files = || -> io::Result<()> {
-                    std::fs::create_dir(path)?;
-                    let mut results = BufWriter::new(File::create_new(path.join("results.json"))?);
-                    serde_json::to_writer_pretty(&mut results, &report)?;
-                    results.flush()?;
-                    let mut summary = File::create_new(path.join("report.md"))?;
-                    summary.write_all(report.markdown().as_bytes())
-                };
-                files().map_err(|_| "could not export benchmark to a new directory")?;
+                write_export(path, &report)
+                    .map_err(|_| "could not export benchmark to a new directory")?;
             }
             emit(&report, format)?;
             Ok(!report.trials.iter().any(|t| {
@@ -144,6 +137,24 @@ fn run() -> std::result::Result<bool, String> {
         }
         _ => Err(USAGE.into()),
     }
+}
+
+fn write_export(path: &Path, report: &Report) -> io::Result<()> {
+    std::fs::create_dir(path)?;
+    let mut results = tempfile::NamedTempFile::new_in(path)?;
+    let mut summary = tempfile::NamedTempFile::new_in(path)?;
+    {
+        let mut buffered = BufWriter::new(results.as_file_mut());
+        serde_json::to_writer_pretty(&mut buffered, report)?;
+        buffered.flush()?;
+    }
+    summary.write_all(report.markdown().as_bytes())?;
+    summary.as_file().sync_all()?;
+    results.as_file().sync_all()?;
+    summary.persist_noclobber(path.join("report.md"))?;
+    // Publish the machine-readable result last so it also marks a complete export.
+    results.persist_noclobber(path.join("results.json"))?;
+    Ok(())
 }
 
 fn output_format(arg: Option<&str>) -> std::result::Result<bool, String> {
@@ -292,6 +303,23 @@ fn wait_for_worker(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn export_commits_both_reports_and_refuses_an_existing_destination() {
+        let fixture = tempfile::tempdir().unwrap();
+        let dest = fixture.path().join("résumé report");
+        let corpus = Corpus::parse(SOURCE).unwrap();
+        let mut report = Report::new(&corpus, "deterministic", None, 1);
+        write_export(&dest, &report).unwrap();
+        let result = std::fs::read(dest.join("results.json")).unwrap();
+        assert_eq!(serde_json::to_vec_pretty(&report).unwrap(), result);
+        let summary = std::fs::read_to_string(dest.join("report.md")).unwrap();
+        assert_eq!(summary, report.markdown());
+        assert_eq!(std::fs::read_dir(&dest).unwrap().count(), 2);
+        report.trials_per_case = 7;
+        assert!(write_export(&dest, &report).is_err());
+        assert_eq!(std::fs::read(dest.join("results.json")).unwrap(), result);
+    }
 
     #[test]
     fn worker_timeout_is_classified_and_reaped() {

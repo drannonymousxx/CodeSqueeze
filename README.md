@@ -74,7 +74,7 @@ contextsqueeze context "reconcileLedger" --budget 2048 --continue HANDLE
 
 This command refreshes the local index and returns ranked source with the path, half-open UTF-8 byte range, scoring features and truncation status for each chunk. It prefers matching declarations and uses line windows when syntax is unavailable or too large. Source is printed as a quoted, escaped string.
 
-The budget counts source bytes and defaults to 4,096. Use the same task and budget with the returned handle to retrieve the next page. Start a fresh request if the candidate list changes. When `recommend_source=true`, inspect the original files or refine the task. Empty results and `candidates_limited=true` leave open the possibility of other matches.
+The budget counts source bytes and defaults to 4,096. When only a matching declaration line fits, the response can include that exact range and defer the full excerpt to the next page. Use the same task and budget with the returned handle. Start a fresh request if the candidate list changes. When `recommend_source=true`, inspect the original files or refine the task. Empty results and `candidates_limited=true` leave open the possibility of other matches.
 
 The [retrieval decision](docs/adr/0004-context-retrieval.md) describes limits, privacy, ranking and the source-read boundary.
 

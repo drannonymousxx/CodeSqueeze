@@ -55,3 +55,5 @@ The competitor harness checks the pinned npm version and invokes its packaged `s
 ## Privacy and execution boundary
 
 The deterministic manifest is embedded at build time. It contains no commands, executable paths, network URLs or host credentials. Every worker launches the same binary with a fixed argument structure, a cleared environment, null stderr, bounded result capture and a kill-and-reap deadline. Workers operate on generated source and never execute fixture code. JSON and Markdown contain fixed workload and runner labels, numeric observations and digests. The model grader discards submitted answers after evaluation. Reports do not contain absolute paths, prompts, transcripts, commands, source text or logs. The optional third-party process is a separate explicit command. Run it with the pinned package in an environment approved for third-party tooling.
+
+The [initial measured results](phase12-results.md) record both local platforms and the pinned competitor comparison.

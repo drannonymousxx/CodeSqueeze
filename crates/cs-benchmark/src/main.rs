@@ -5,7 +5,7 @@ use cs_benchmark::{
 use std::{
     env,
     fs::File,
-    io::{self, Read, Write},
+    io::{self, BufWriter, Read, Write},
     path::Path,
     process::{self, Child, Command, ExitStatus, Stdio},
     thread,
@@ -126,8 +126,9 @@ fn run() -> std::result::Result<bool, String> {
             if let Some(path) = export {
                 let files = || -> io::Result<()> {
                     std::fs::create_dir(path)?;
-                    let results = File::create_new(path.join("results.json"))?;
-                    serde_json::to_writer_pretty(results, &report)?;
+                    let mut results = BufWriter::new(File::create_new(path.join("results.json"))?);
+                    serde_json::to_writer_pretty(&mut results, &report)?;
+                    results.flush()?;
                     let mut summary = File::create_new(path.join("report.md"))?;
                     summary.write_all(report.markdown().as_bytes())
                 };
@@ -154,7 +155,7 @@ fn output_format(arg: Option<&str>) -> std::result::Result<bool, String> {
 }
 
 fn emit(report: &Report, json: bool) -> std::result::Result<(), String> {
-    let mut out = io::stdout().lock();
+    let mut out = BufWriter::new(io::stdout().lock());
     if json {
         serde_json::to_writer_pretty(&mut out, report)
             .map_err(|_| "benchmark JSON write failed")?;
@@ -163,7 +164,8 @@ fn emit(report: &Report, json: bool) -> std::result::Result<(), String> {
         out.write_all(report.markdown().as_bytes())
             .map_err(|_| "benchmark Markdown write failed")?;
     }
-    Ok(())
+    out.flush()
+        .map_err(|_| "benchmark output flush failed".into())
 }
 
 fn execute(corpus: &Corpus, count: u8, commit: Option<String>) -> Result<Report> {

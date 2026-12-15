@@ -330,4 +330,8 @@ The [release microbenchmark](../benchmarks/phase11-compression.md) records 21 tr
 
 ## Phase 12 — PARTIAL
 
-The [benchmark guide](../benchmarks/phase12-platform.md) covers the offline runners, pinned repositories, objective grading, versioned metrics, share-safe export and the optional context-mode run. The [architecture decision](../adr/0011-benchmark-platform.md) records the isolation and measurement boundaries. Native CI and the recorded results are pending. Phase 13 remains unstarted.
+The [benchmark guide](../benchmarks/phase12-platform.md) covers the offline runners, pinned repositories, objective grading, versioned metrics, share-safe export and the optional context-mode run. The [architecture decision](../adr/0011-benchmark-platform.md) records the isolation and measurement boundaries. Phase 13 remains unstarted.
+
+Windows and Ubuntu WSL2 each completed 308 deterministic trials with 301 successes and seven partial results. The 256-byte billing ambiguity task accounted for every partial result. The pinned Windows context-mode comparison recorded seven successes, 21 partial results and seven evidence misses on the first page. Both local suites passed their five existing release regressions. The [initial results](../benchmarks/phase12-results.md) give per-workload bytes, median and p95, and describe the separation from live agent quality and model tokens.
+
+Windows passed the locked workspace gates. Ubuntu WSL2 passed workspace tests and the release build. The four new benchmark tests cover strict manifests, privacy and grading, subprocess timeout cleanup, Unicode checkout isolation and reproducible Git fixture commits. The [implementation CI run](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49644154814) was queued for native Windows, Ubuntu and macOS at the time of recording.

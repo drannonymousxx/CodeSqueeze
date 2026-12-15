@@ -195,13 +195,15 @@ The fixture verifies that the definition ranks first, source stays within 512 by
 
 The golden relevance and bounded retrieval gate passed. Phase 5 was accepted at commit `12412ea`.
 
-## Phase 6 — PARTIAL
+## Phase 6 — PASS
 
-The [MCP guide](../integrations/mcp.md) covers the stdio entry point, four tools, current and legacy protocol flows and release client. The [stdio decision](../adr/0005-mcp-stdio.md) records the transport, cancellation and security design. Native CI evidence is pending. Phases 7–17 are NOT STARTED.
+The [MCP guide](../integrations/mcp.md) covers the stdio entry point, four tools, current and legacy protocol flows and release client. The [stdio decision](../adr/0005-mcp-stdio.md) records the transport, cancellation and security design. The protocol and local release client gate passed. Phase 7 can begin. Phases 7–17 are NOT STARTED.
 
-### Local validation
+### Validation
 
 Windows passed all six locked workspace gates listed under Phase 5, including 29 tests and a fresh release build. Ubuntu WSL2 passed 33 workspace tests and its release build. The release MCP client passed on both systems. It exercises actual pipes, legacy initialization and modern discovery, all four tools, CLI parity, malformed and oversized frames, invalid arguments, stale continuations, a SQLite write lock during cancellation and timeout, recovery, EOF and a broken pipe. The Rust framing test checks oversized response fallback.
+
+The [native GitHub Actions matrix](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49553855161) passed on commit `b5ce508`, with 29 tests on Windows, 33 on Ubuntu and 32 on macOS. All three runners passed formatting, compilation, Clippy, documentation generation, release builds, version checks and the release MCP process test. The final client test edits source while the context request is active and verifies rejection of the stale continuation.
 
 ### Performance
 

@@ -461,19 +461,39 @@ fn append_footer(out: &mut Report) {
 fn preview(input: &str, parts: &[Unit], format: Format, budget: usize) -> Report {
     let mut out = report(format);
     out.items_omitted = lines(input);
-    out.critical_truncated = parts.iter().any(|part| part.rank == Rank::Critical);
-    if let Some(unit) = parts
+    if let Some((index, unit)) = parts
         .iter()
-        .find(|part| part.rank == Rank::Critical)
-        .or(parts.first())
+        .enumerate()
+        .find(|(_, part)| part.rank == Rank::Critical)
+        .or_else(|| parts.first().map(|part| (0, part)))
     {
         let fragment = &input[unit.start as usize..unit.end as usize];
         let end = fragment.floor_char_boundary(fragment.len().min(budget - FOOTER_RESERVE));
         let first = unit.line as usize;
-        out.body.push_str(&fragment[..end]);
-        out.segments.push(Segment::Excerpt {
-            output: 0..end,
-            lines: first..first + lines(&fragment[..end]),
+        let prefix = &fragment[..end];
+        let complete_end = if end == fragment.len() {
+            end
+        } else {
+            prefix.rfind('\n').map_or(0, |offset| offset + 1)
+        };
+        let complete_lines = lines(&prefix[..complete_end]);
+        out.items_omitted -= complete_lines;
+        out.body.push_str(prefix);
+        if complete_end != 0 {
+            out.segments.push(Segment::Retained {
+                output: 0..complete_end,
+                lines: first..first + complete_lines,
+            });
+        }
+        if complete_end < end {
+            let line = first + complete_lines;
+            out.segments.push(Segment::Excerpt {
+                output: complete_end..end,
+                lines: line..line + 1,
+            });
+        }
+        out.critical_truncated = parts.iter().enumerate().any(|(at, part)| {
+            part.rank == Rank::Critical && (at != index || end != fragment.len() || part.copies > 1)
         });
     }
     append_footer(&mut out);

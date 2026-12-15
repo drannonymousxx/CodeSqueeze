@@ -437,6 +437,31 @@ fn million_lines_and_enormous_utf8_lines_obey_hard_bounds() {
 }
 
 #[test]
+fn oversized_diagnostic_counts_only_incomplete_or_omitted_lines() {
+    let input = format!(
+        "error[E0001]: checkout failed\n --> src/lib.rs:17\n17 | {}\nhelp: update value\nINFO finishing up\n",
+        "é".repeat(300)
+    );
+    let report = run(&input, Format::Lint, MIN_BUDGET);
+    require(
+        &report.body,
+        &[
+            "error[E0001]: checkout failed",
+            "src/lib.rs:17",
+            "3 lines omitted or incomplete",
+        ],
+    );
+    assert_eq!(report.input_lines, 5);
+    assert_eq!(report.items_omitted, 3);
+    assert!(report.critical_truncated && report.output_bytes() <= MIN_BUDGET);
+    assert!(matches!(&report.segments[..], [
+        Segment::Retained { lines: retained, .. },
+        Segment::Excerpt { lines: partial, .. },
+        Segment::Notice { .. }
+    ] if *retained == (1..3) && *partial == (3..4)));
+}
+
+#[test]
 fn deterministic_mixed_inputs_never_exceed_the_hard_budget() {
     for variant in 0..12 {
         let source: String = (0..170)

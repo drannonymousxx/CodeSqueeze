@@ -34,4 +34,4 @@ cargo test --locked -p cs-compress --test preservation
 cargo bench --locked -p cs-compress --bench phase11
 ```
 
-The release benchmark exercises five deterministic fixtures in process. It prints input and output bytes, reduction, median and p95 latency, median throughput and the critical truncation flag. It does not count model tokens. Phase 12 can use the library directly without adding a CLI command or MCP tool.
+The release benchmark exercises five deterministic fixtures in process. It prints input and output bytes, reduction, median and p95 latency, median throughput and the critical truncation flag. See the [measured results](../benchmarks/phase11-compression.md). Phase 12 can use the library directly.

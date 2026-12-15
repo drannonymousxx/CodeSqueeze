@@ -314,6 +314,16 @@ The [Phase 10 report](../benchmarks/phase10-sessions.md) records a pinned releas
 
 The host-switching gate passed. Phase 11 is ready. Claude local scope still rejects linked worktrees and submodules. The Windows Gemini regression used Node 22 because the Phase 9 Node 24 shutdown assertion remains open.
 
-## Phase 11 — PARTIAL
+## Phase 11 — PASS
 
-The [compression guide](../architecture/output-compression.md) documents the host-independent library, byte budgets and preservation contract. The [design decision](../adr/0010-output-compression.md) covers text provenance and structural JSON projection. Preservation fixtures and the release microbenchmark are in the workspace. Native acceptance is pending. Phases 12–17 are NOT STARTED.
+The [compression guide](../architecture/output-compression.md) documents the host-independent library, byte budgets and preservation contract. The [design decision](../adr/0010-output-compression.md) covers text provenance and structural JSON projection. Phases 12–17 are NOT STARTED.
+
+The Phase 10 final baseline was clean and synchronized at `59e68a3`. Its final native Windows, Ubuntu and macOS CI run passed. Phase 11 adds no automatic compression to the existing CLI, MCP, retrieval or session paths.
+
+The 19 preservation tests cover errors at different positions, diagnostic locations and fixes, test assertions and summaries, cause chains, recursive frames, nested JSON failures and duplicate keys, malformed input, terminal controls, omission counts, deterministic reporting and hostile input sizes. Windows and Ubuntu WSL2 passed the focused suite and the five existing release fixtures for MCP, Codex, Claude Code, Gemini CLI and cross-host handoffs.
+
+The [native matrix](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49617673165) for `ba2786e` passed formatting, locked workspace check, Clippy, tests, documentation and release builds on all three platforms. The logs recorded 62 Rust tests on Windows, 67 on Ubuntu and 66 on macOS. Every runner passed the five release fixtures. The preservation gate passed and Phase 12 is ready.
+
+The installed Windows Codex, Claude Code and Gemini CLI clients also passed isolated checks, including MCP discovery and tool calls. Gemini CLI 0.73.0 ran with Node 22.16.0. The compressor uses bounded UTF-8 input, depth-limited JSON scanning and printable terminal output. It adds no file, network, process execution or logging path.
+
+The [release microbenchmark](../benchmarks/phase11-compression.md) records 21 trials per fixture on Windows and WSL2. The largest fixture went from 1,760,020 to 90 bytes, with a median of 5.04 ms on Windows and 3.37 ms on WSL2. The small 284-byte log fit unchanged. These are byte and latency measurements on synthetic fixtures.

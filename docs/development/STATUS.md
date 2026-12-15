@@ -262,6 +262,36 @@ Run `python -B benchmarks/phase8_claude.py <release-executable>`. Medians use fi
 
 The Windows Codex fixture on the same release binary measured 366.32, 883.48, 723.36, 689.71 and 608.40 ms respectively. An earlier Windows Claude run while builds were active was slower. The paired small-fixture measurements establish a baseline without attributing the wider Windows-to-WSL2 disparity.
 
-## Phase 9 — PARTIAL
+## Phase 9 — PASS
 
-The [Gemini CLI guide](../integrations/gemini.md) documents user-scope setup, doctor, uninstall and restore. The [architecture decision](../adr/0008-gemini-cli-adapter.md) records the settings and recovery boundaries. Native CI and release acceptance evidence are pending. Phases 10–17 are NOT STARTED.
+The [Gemini CLI guide](../integrations/gemini.md) documents user-scope setup, doctor, uninstall and restore. The [architecture decision](../adr/0008-gemini-cli-adapter.md) records the settings and recovery boundaries. The fresh-machine setup, real host use and rollback gate passed. Phases 10–17 are NOT STARTED.
+
+### Local validation
+
+Windows and Ubuntu WSL2 passed formatting, locked compilation, workspace tests, Clippy, documentation and release builds. Both passed the MCP, Codex, Claude and Gemini release fixtures. The workspace passed 41 Rust tests on Windows and 46 on Ubuntu WSL2. The Gemini fixture covers a fresh install and exact rollback, dry-run, idempotency, stale executable and root recovery, policy denial, conflicts, preservation of unrelated bytes, uninstall and restore across a newer unrelated edit. Rust tests cover rejecting a stale snapshot before creating a backup, malformed and duplicate JSON, and comment preservation. Shared storage tests cover write races, displaced data, read-only paths and temporary-file collisions.
+
+```sh
+cargo fmt --all -- --check
+cargo check --locked --workspace --all-targets
+cargo test --locked --workspace --all-targets
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo doc --locked --workspace --no-deps
+cargo build --locked --workspace --release
+```
+
+Gemini CLI 0.73.0 with Node 22.16.0 connected to the registered release MCP server on Windows and Ubuntu WSL2. The headless client discovered all four tools, called `project` and `search`, received real results from a controlled checkout and exited cleanly. The test used an isolated profile and a loopback model fixture with a synthetic key. On Windows, Node 24.14.1 and 24.19.0 returned both results before Gemini hit a libuv shutdown assertion. Node 22.16.0 is the validated runtime for this fixture.
+
+The installed Windows Codex and Claude Code clients also passed their isolated release regressions. Codex initialized MCP, discovered the four tools and called `project`. Claude recognized its local-scope registration, discovered the same tools and called `project` and `search`.
+
+### Native CI
+
+The [GitHub Actions matrix](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49603538704) passed on implementation commit `6e92fcd`. The jobs passed 41 Rust tests on Windows, 46 on Ubuntu and 45 on macOS. Each job passed the locked workspace gates, release version check and release fixtures for MCP, Codex, Claude and Gemini.
+
+### Release timings
+
+Run `python -B scripts/gemini_adapter_smoke.py <release-executable> --benchmark`. Figures are medians from five disposable profiles after a warmup. They include executable startup. Setup and doctor include an MCP probe. The benchmark does not invoke Gemini CLI.
+
+| Environment | Detect | Setup | Repeat setup | Doctor | Uninstall |
+|---|---:|---:|---:|---:|---:|
+| Windows x86-64 | 371.34 ms | 925.73 ms | 734.96 ms | 703.74 ms | 659.26 ms |
+| Ubuntu WSL2 x86-64 | 3.40 ms | 56.66 ms | 13.21 ms | 13.77 ms | 57.68 ms |

@@ -216,13 +216,15 @@ Run `python -B benchmarks/phase6_mcp.py <release-executable>`. The non-Git fixtu
 
 Warm indexed MCP search met the provisional 50 ms p50 and 200 ms p95 targets on this fixture. Windows Phase 5 context refresh latency, large checkouts and peak memory remain open. Individual native calls and SQLite lock waits can delay cooperative cancellation.
 
-## Phase 7 — PARTIAL
+## Phase 7 — PASS
 
-The [Codex guide](../integrations/codex.md) documents detection, dry-run, setup, doctor, uninstall and restore. The [adapter decision](../adr/0006-codex-adapter.md) covers ownership, bounded backups, platform-specific atomic replacement and recovery. Native CI evidence is pending. Phases 8–17 are NOT STARTED.
+The [Codex guide](../integrations/codex.md) documents detection, dry-run, setup, doctor, uninstall and restore. The [adapter decision](../adr/0006-codex-adapter.md) covers ownership, bounded backups, platform-specific atomic replacement and recovery. The fresh-machine setup and rollback gate passed. Phase 8 can begin. Phases 8–17 are NOT STARTED.
 
 ### Local validation
 
 Windows passed the six locked workspace gates listed under Phase 5 and 35 Rust tests. Ubuntu 24.04 WSL2 passed 40 Rust tests and the release build. Both passed the Phase 6 MCP process smoke and the isolated Codex adapter release fixture. The installed Windows Codex CLI 0.177.4 read the generated configuration through `mcp get`. Its isolated app-server launched ContextSqueeze, discovered four tools and successfully called `project`. The test used a disposable home, sanitized environment, disabled analytics and no model turn.
+
+The [native GitHub Actions matrix](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49566291086) passed on implementation commit `8afae45`. The job logs confirm 35 Rust tests on Windows, 40 on Ubuntu and 39 on macOS. All three runners passed the locked workspace gates, release version check, Phase 6 MCP smoke and Phase 7 isolated Codex adapter release fixture.
 
 The release fixture covers healthy detection and doctor, repeated setup, stale executable and root repair, startup failure, byte preservation, invalid TOML, edited or duplicate entries, exact restore and refusal to discard newer edits. Rust tests cover config and backup race handling, preserving displaced bytes, exclusive temporary-file collisions, refusing read-only paths and existing recovery artifacts, and Unix symlinks. Retrieval, indexing and MCP server source remain unchanged.
 

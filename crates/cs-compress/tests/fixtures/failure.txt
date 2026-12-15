@@ -1,0 +1,16 @@
+running 201 tests
+test cache::rotation ... FAILED
+
+---- cache::rotation stdout ----
+thread 'cache::rotation' panicked at src/cache.rs:119:9:
+assertion `left == right` failed
+  left: ["stale", "enabled"]
+ right: ["rotated", "enabled"]
+note: run with RUST_BACKTRACE=1
+
+failures:
+    cache::rotation
+
+test result: FAILED. 200 passed; 1 failed; 0 ignored
+error: test failed, to rerun pass `--lib`
+exit code: 101

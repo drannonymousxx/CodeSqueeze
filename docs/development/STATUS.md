@@ -313,3 +313,7 @@ Windows passed `cargo fmt --all -- --check`, locked workspace check, test, Clipp
 The [Phase 10 report](../benchmarks/phase10-sessions.md) records a pinned release, before-and-after source verification and 21 paired warm runs per OS. Windows median latency was 110.90 ms for fresh retrieval and 17.50 ms for resume. Ubuntu WSL2 medians were 4.54 ms and 1.72 ms. Both paths returned the same 35 source bytes on every warm trial. There are no model-token or competitor measurements for this phase.
 
 The host-switching gate passed. Phase 11 is ready. Claude local scope still rejects linked worktrees and submodules. The Windows Gemini regression used Node 22 because the Phase 9 Node 24 shutdown assertion remains open.
+
+## Phase 11 — PARTIAL
+
+The [compression guide](../architecture/output-compression.md) documents the host-independent library, byte budgets and preservation contract. The [design decision](../adr/0010-output-compression.md) covers text provenance and structural JSON projection. Preservation fixtures and the release microbenchmark are in the workspace. Native acceptance is pending. Phases 12–17 are NOT STARTED.

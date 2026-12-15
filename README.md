@@ -78,6 +78,10 @@ The budget counts source bytes and defaults to 4,096. Use the same task and budg
 
 The [retrieval decision](docs/adr/0004-context-retrieval.md) describes limits, privacy, ranking and the source-read boundary.
 
+### Compress captured tool output
+
+The `cs-compress` Rust library builds deterministic, byte-bounded previews of logs, JSON, test and lint output, and stack traces. It prioritizes errors and identifies any omitted critical evidence. See the [compression guide](docs/architecture/output-compression.md) for the API, limits and preservation tests.
+
 ### MCP stdio
 
 Run `contextsqueeze mcp` from a checkout, or pass `--root DIRECTORY`. The local server exposes `context`, `search`, `symbol` and `project` over stdio. See the [MCP guide](docs/integrations/mcp.md) for the launch descriptor, protocol versions, tool inputs and release test.

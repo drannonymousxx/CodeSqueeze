@@ -1,0 +1,9 @@
+error[E0308]: mismatched types
+  --> src/engine.rs:17:9
+   |
+17 |     let count: u32 = "two";
+   |                      ^^^^^ expected u32, found &str
+   |
+help: use a numeric value
+17 -     let count: u32 = "two";
+17 +     let count: u32 = 2;

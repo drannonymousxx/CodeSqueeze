@@ -226,6 +226,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "cs-compress"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "cs-config"
 version = "0.1.0"
 dependencies = [

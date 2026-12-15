@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/framework/poll.py", line 311, in run_loop
+    process()
+  File "checkout with spaces/éngine.py", line 17, in process
+    raise LookupError("missing receipt")
+LookupError: missing receipt
+
+The above exception was the direct cause of the following exception:
+
+RuntimeError: unable to process settlement

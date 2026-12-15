@@ -1,0 +1,12 @@
+[package]
+name = "cs-cli"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[[bin]]
+name = "contextsqueeze"
+path = "src/main.rs"
+
+[dependencies]
+cs-core = { path = "../cs-core" }

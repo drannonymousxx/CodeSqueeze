@@ -1,0 +1,9 @@
+[package]
+name = "cs-parser-rust"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+cs-parser = { path = "../cs-parser" }
+tree-sitter-rust = "0.24"

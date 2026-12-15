@@ -1,0 +1,13 @@
+[package]
+name = "cs-index"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+cap-std = "3"
+cap-fs-ext = "3"
+ignore = "0.4"
+blake3 = { version = "1", features = ["pure"] }
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"

@@ -1,0 +1,162 @@
+# Development status
+
+## Phase 0 — PARTIAL
+
+The original workspace had no available Rust on PATH. On December 15, 2026 the repository-local stable toolchain validated that workspace before the Phase 1 code changes. On Windows, rustc and Cargo reported 1.100.1 and rustup reported 1.29.3. The original workspace had zero tests.
+
+The following baseline commands completed successfully.
+
+```sh
+cargo metadata --locked --format-version 1 --no-deps
+cargo fmt --all -- --check
+cargo check --locked --workspace --all-targets
+cargo test --locked --workspace --all-targets
+cargo clippy --locked --workspace --all-targets -- -D warnings
+```
+
+Remote CI is UNVERIFIED. The competitor capability baseline and reproducible task selection remain open. The Phase 1 execution request authorized proceeding with the local foundation while these Phase 0 items are tracked here.
+
+## Phase 1 — PARTIAL
+
+Implemented the CLI, platform locations, schema-one global configuration and read-only diagnostics. Ownership runs from cs-cli through cs-core to cs-config. TOML is the only direct external library. The three commands use synchronous standard-library argument handling and return typed results. User-facing behavior and configuration format are in the [README](../../README.md).
+
+### Windows validation — PASS
+
+```sh
+cargo fmt --all -- --check
+cargo check --locked --workspace --all-targets
+cargo test --locked --workspace --all-targets
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo build --locked --workspace --release
+cargo doc --locked --workspace --no-deps
+```
+
+Five process-level tests passed. They cover command aliases, stdout/stderr and exit codes, read-only defaults, schema and size errors, redaction, Unicode and space-containing paths, missing and malformed locations, and data directory checks. The release executable is 1,597,939 bytes. Manual invocations of `--help`, `--version`, `version`, `paths` and `doctor` exited 0. Both `invalid` and `paths extra` exited 2.
+
+### Linux validation — PASS
+
+Ubuntu 24.04 under WSL2 ran the native x86-64 Linux toolchain in a temporary directory. `cargo test --workspace --all-targets --locked` passed seven integration tests, including XDG fallback and rejection of a dangling configuration symlink. `cargo build --workspace --release --locked` succeeded. The Linux release binary ran `doctor` successfully.
+
+### Cross-target compilation — PASS
+
+Both commands type-checked the implementation and tests from Windows.
+
+```sh
+cargo check --locked --workspace --all-targets --target aarch64-apple-darwin
+cargo check --locked --workspace --all-targets --target x86_64-unknown-linux-gnu
+```
+
+### Startup measurement
+
+On this Windows machine, direct .NET process creation outside the sandbox measured median release process lifetimes of 282 ms for `version` and 281 ms for `doctor` across 21 runs after one warm-up per command. These end-to-end times exceed the provisional 100 ms startup target. The measurement includes Windows process creation and exit. Attribution and validation on representative release hardware remain open.
+
+### Security and operational scope
+
+Reviewed all application entry points and production source. Workspace crates forbid unsafe Rust. Phase 1 reads only user-selected platform locations and global configuration. No source traversal, child process execution, runtime network client, telemetry or application file writes were found. Configuration reads are capped at 16 KiB plus a one-byte overflow probe. Errors omit raw arguments and TOML contents. The config directory and its ancestors are trusted user-owned locations. Phase 2 repository scanning will need a separate untrusted-path boundary.
+
+The temporary Windows toolchain and build outputs live under ignored `target/`. Production manifests and CI use ordinary stable Rust. Git has no initial commit or configured remote in this checkout. The [CI workflow](../../.github/workflows/ci.yml) includes Windows, Linux and macOS jobs.
+
+### Remaining gate
+
+Phase 1 was conditionally accepted for continued development. Native macOS execution is DEFERRED until a runner is available and required before public release. Remote GitHub Actions is UNVERIFIED.
+
+## Phase 2 — PASS
+
+The deterministic indexing and incremental-update gate passed on Windows and Linux. The approved development exception covers native macOS and remote CI.
+
+The [storage decision](../adr/0001-local-index.md) describes the new cs-index and cs-storage crates, native path identity, SQLite schema v1, contentless FTS5, limits, locking and recovery. The [CLI guide](../../README.md) covers index, search, clean and gc.
+
+### Local evidence
+
+Rust and Cargo 1.100.1. Windows used the x86_64-pc-windows-msvc target and Visual Studio C compiler. All commands below passed.
+
+```sh
+cargo fmt --all -- --check
+cargo check --locked --workspace --all-targets
+cargo test --locked --workspace --all-targets
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo doc --locked --workspace --no-deps
+cargo build --locked --workspace --release
+cargo check --locked --workspace --all-targets --target aarch64-apple-darwin
+```
+
+Windows ran 11 tests (6 CLI, 2 core, 3 persistence). Ubuntu 24.04 WSL2 x86-64 ran the same locked test and release commands, with 14 tests (9 CLI, 2 core, 3 persistence). Apple Silicon cross-check used Clang, llvm-ar and Zig 0.13 Darwin headers for bundled SQLite. Native macOS linking and runtime remain DEFERRED.
+
+Manual Windows release checks passed for --help, --version, version, paths and doctor (exit 0), an unknown command and search without a phrase (exit 2). Integration tests exercise all four new commands and operational failures (exit 1).
+
+Tests cover initial and repeated migration, foreign and future databases, corrupt input, snapshot visibility, rollback, concurrent writers, cancellation, Unicode, same-size edits, deletes, exclusions, invalid text, size limits, links on Unix, project isolation and cleanup. Production source review found bounded reads, parameterized SQL, no repository code execution, no runtime networking or telemetry and no workspace unsafe blocks. Local filenames and indexed tokens remain sensitive. The application data parent is trusted.
+
+### Release measurements
+
+Run `python benchmarks/phase2_index.py <release-executable>` on Windows or use python3 on Linux. The temporary checkout has 256 files and 217,664 initial bytes. Both hosts reported 16 logical CPUs. Times include process creation, opening SQLite and CLI output. The search column is the median of 11 runs. Other columns are individual wall-clock measurements in milliseconds.
+
+| Environment | Empty initialization | Cold | Unchanged | One edit | Search |
+|---|---:|---:|---:|---:|---:|
+| Windows 11 AMD64, first run | 631.87 | 865.87 | 1100.89 | 960.63 | 267.44 |
+| Windows 11 AMD64, repeat | 306.27 | 807.30 | 869.34 | 811.39 | 248.80 |
+| Ubuntu WSL2 x86-64 | 32.51 | 36.29 | 11.62 | 28.98 | 4.94 |
+
+Each run reported 256 changes, then zero, then one. Final databases were 98,304 bytes. Windows refresh exceeds the provisional 100 ms target. Full candidate reads on every refresh and the previously recorded Windows startup overhead merit separate profiling. The exact causes and peak memory remain UNVERIFIED. The Phase 0 competitor baseline remains open.
+
+## Phase 3 — PASS
+
+The [golden fixtures](../../crates/cs-core/tests/golden.rs) and graceful lexical fallback gate passed.
+
+The [syntax decision](../adr/0002-repository-intelligence.md) covers five new crates, language dispatch, parser budgets, local dependency resolution and schema v2. The [CLI guide](../../README.md) documents inspect and backfill. Source names, module specifiers and test labels are sensitive local metadata. The application never executes the parsed source. A review found no new runtime networking, subprocess invocation or workspace unsafe blocks. Native grammar dependencies are pinned in Cargo.lock.
+
+### Validation
+
+Windows 11 x86-64 MSVC passed all commands below using Rust 1.100.1. Windows passed 16 tests (7 CLI, 2 checkout, 3 syntax and graph, 4 storage). Ubuntu 24.04 WSL2 x86-64 passed 19 tests, including three additional Unix/Linux cases, and the release build. Apple Silicon cross-check passed with Clang and Darwin headers. Native macOS is DEFERRED and GitHub Actions remains UNVERIFIED.
+
+```sh
+cargo fmt --all -- --check
+cargo check --locked --workspace --all-targets
+cargo test --locked --workspace --all-targets
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo doc --locked --workspace --no-deps
+cargo build --locked --workspace --release
+cargo check --locked --workspace --all-targets --target aarch64-apple-darwin
+```
+
+Coverage includes TS, TSX, JS, JSX, CommonJS, Rust and Python syntax, import resolution across additions and removals, source ranges, test recognition, explicit exports, unchanged-file reuse, malformed and oversized syntax fallback, unsupported Go text, cleanup, CLI errors and migration from an existing v1 database. The Python golden expectation was corrected to retain a helper declaration excluded from the explicit export list.
+
+### Mixed-language release fixture
+
+Run `python benchmarks/phase2_index.py <release-executable> --syntax` (python3 on Ubuntu). The temporary fixture starts with 256 files, 81,152 bytes and 16 functions per file. Both environments reported 16 logical CPUs. End-to-end times include process startup. Search is the median of 11 runs and the other columns are individual measurements in milliseconds.
+
+| Environment | Empty initialization | Cold | Unchanged | One edit | Search |
+|---|---:|---:|---:|---:|---:|
+| Windows 11 AMD64 | 613.47 | 988.71 | 910.18 | 870.91 | 317.82 |
+| Ubuntu WSL2 x86-64 | 44.26 | 171.23 | 13.30 | 41.67 | 4.98 |
+
+Both runs reported 256, zero and one analyzed files respectively. The fixture verified inspection of functions and exports in all four languages. Final databases were 524,288 bytes. Windows still exceeds the provisional refresh target. The Phase 2 text-only fixture has different inputs, so these measurements cannot isolate parser overhead. Peak memory and the Phase 0 competitor baseline remain open.
+
+## Phase 4 — PASS
+
+`contextsqueeze git [path]` reports branch and HEAD, staged and unstaged changes, recent first-parent history and file co-change counts. A non-Git directory exits successfully with `git=absent`. A path argument filters the report by exact project key. The [CLI guide](../../README.md), [Git decision](../adr/0003-git-signals.md) and [changelog](../../CHANGELOG.md) document the interface and limits.
+
+### Blueprint gate
+
+Checkout tests cover unborn and detached HEAD, non-Git directories, linked worktrees, both sides of the diff, ignored and untracked files, Unicode paths, malformed metadata and cancellation. They also check that the index bytes survive inspection unchanged. History tests cover the 32-revision window, the per-revision path limit and exclusion of broad revisions from co-change counts. CLI tests exercise exact file filtering and graceful operation outside Git.
+
+The Git reader uses local libgit2 APIs with default features disabled. It requires an explicit checkout, validates the working directory and linked worktree backlink, escapes reported names and redacts raw library errors. It reads branch names, object IDs, paths and timestamps. Repository hooks, shell commands and network operations are outside the application path. The history traversal and returned results have explicit limits. Libgit2 still materializes the worktree status list before the output cap applies. The decision record documents this resource limitation and the snapshot-scoped co-change cache.
+
+### Validation
+
+Windows 11 x86-64 MSVC passed formatting, compilation, all 22 tests, Clippy, documentation generation and the release build. The release executable passed manual checks for help, version, the Git report before the first commit and rejection of `git ../bad` with exit code 2. Ubuntu 24.04 WSL2 x86-64 passed 25 tests and the release build. Apple Silicon cross-compilation passed through `cargo check`. The GitHub Actions matrix covers Linux, macOS and Windows. Its first run is tracked separately from local validation.
+
+```sh
+cargo fmt --all -- --check
+cargo check --locked --workspace --all-targets
+cargo test --locked --workspace --all-targets
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo doc --locked --workspace --no-deps
+cargo build --locked --workspace --release
+cargo check --locked --workspace --all-targets --target aarch64-apple-darwin
+```
+
+### Release benchmark
+
+Run `python benchmarks/phase4_git.py <release-executable>` or use `python3` on Ubuntu. The 40-commit fixture verifies a 32-commit history window, a partial-history marker, a modified file and 32 co-changes. End-to-end medians across 11 warm runs were 651.51 ms on Windows and 7.89 ms on Ubuntu WSL2. Both hosts reported 16 logical CPUs. These timings include process startup and output. Attribution of the Windows latency and behavior on large checkouts remain open. Windows index refresh performance and the Phase 0 competitor baseline also remain open.
+
+The Phase 4 gate is met and Phase 5 can begin. Phases 5–17 are NOT STARTED.

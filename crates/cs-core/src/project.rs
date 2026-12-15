@@ -1,0 +1,150 @@
+//! Per-checkout index lifecycle.
+use crate::AppPaths;
+use cs_storage::{Changes, Error, Result, Store};
+use std::{
+    fs, io,
+    path::{Path, PathBuf},
+};
+
+/// Successful scan and committed update counts.
+pub use cs_index::Stats;
+/// Stable on-disk index format version.
+pub use cs_storage::SCHEMA_VERSION;
+
+/// Canonical checkout and its isolated, derived database.
+pub struct Project {
+    root: PathBuf,
+    database: PathBuf,
+    identity: Vec<u8>,
+}
+
+fn root_bytes(path: &Path) -> Vec<u8> {
+    #[cfg(windows)]
+    {
+        use std::os::windows::ffi::OsStrExt;
+        path.as_os_str()
+            .encode_wide()
+            .flat_map(u16::to_le_bytes)
+            .collect()
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::ffi::OsStrExt;
+        path.as_os_str().as_bytes().to_vec()
+    }
+    #[cfg(not(any(unix, windows)))]
+    {
+        path.as_os_str().as_encoded_bytes().to_vec()
+    }
+}
+
+// Resolve through the deepest existing ancestor before creating any app state.
+fn resolved_destination(path: &Path) -> io::Result<PathBuf> {
+    for ancestor in path.ancestors() {
+        match fs::canonicalize(ancestor) {
+            Ok(base) => {
+                return Ok(base.join(
+                    path.strip_prefix(ancestor)
+                        .map_err(|_| io::ErrorKind::InvalidInput)?,
+                ));
+            }
+            Err(e) if e.kind() == io::ErrorKind::NotFound => continue,
+            Err(e) => return Err(e),
+        }
+    }
+    Err(io::ErrorKind::NotFound.into())
+}
+
+impl Project {
+    /// Bind an explicitly selected directory. Discovery alone creates no files.
+    pub fn locate(paths: &AppPaths, root: &Path) -> Result<Self> {
+        let root = fs::canonicalize(root)?;
+        if !root.is_dir() {
+            return Err(Error::Invalid("expected a project directory"));
+        }
+        if !paths.data_dir.is_absolute()
+            || paths
+                .data_dir
+                .components()
+                .any(|c| c == std::path::Component::ParentDir)
+        {
+            return Err(Error::Invalid(
+                "expected an absolute application data path without parent components",
+            ));
+        }
+        let data = resolved_destination(&paths.data_dir)?;
+        if data.starts_with(&root) || root.starts_with(&data) {
+            return Err(Error::Invalid(
+                "project and application data directories must be separate",
+            ));
+        }
+        let identity = root_bytes(&root);
+        let name = format!("{}.sqlite", blake3::hash(&identity).to_hex());
+        Ok(Self {
+            root,
+            database: data.join(name),
+            identity,
+        })
+    }
+
+    fn store(&self, create: bool, write: bool) -> Result<Store> {
+        if create {
+            let parent = self
+                .database
+                .parent()
+                .ok_or(Error::Invalid("invalid data location"))?;
+            let mut builder = fs::DirBuilder::new();
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::DirBuilderExt;
+                builder.mode(0o700);
+            }
+            builder.recursive(true).create(parent)?;
+        } else if !self.database.try_exists()? {
+            return Err(Error::Invalid(
+                "project has no index; run contextsqueeze index first",
+            ));
+        }
+        Store::open(&self.database, &self.identity, create, write)
+    }
+
+    /// Reconcile the current scan with the last committed snapshot.
+    pub fn index(&self) -> Result<(Stats, Changes)> {
+        self.index_with_cancel(&std::sync::atomic::AtomicBool::new(false))
+    }
+
+    /// Abort between entries when cancellation is requested, preserving the committed snapshot.
+    pub fn index_with_cancel(
+        &self,
+        cancelled: &std::sync::atomic::AtomicBool,
+    ) -> Result<(Stats, Changes)> {
+        self.store(true, true)?.refresh(|snapshot| {
+            cs_index::scan(&self.root, cancelled, |path, text, hash| {
+                snapshot.record_source(path, text, hash, || {
+                    let analysis = crate::syntax::parse(path, text, cancelled);
+                    if cancelled.load(std::sync::atomic::Ordering::Relaxed) {
+                        return Err(io::Error::from(io::ErrorKind::Interrupted).into());
+                    }
+                    Ok(analysis)
+                })
+            })
+        })
+    }
+    /// Inspect syntax and outgoing dependency edges in a single committed snapshot.
+    pub fn structure(&self, path: &str) -> Result<cs_storage::Structure> {
+        self.store(false, false)?
+            .structure(path, cs_graph::candidates)
+    }
+    /// Find indexed paths containing a literal phrase.
+    pub fn search(&self, phrase: &str) -> Result<Vec<String>> {
+        self.store(false, false)?.search(phrase)
+    }
+    /// Remove this checkout's indexed rows while retaining its identity.
+    pub fn clean(&self) -> Result<usize> {
+        self.store(false, true)?.clean()
+    }
+    /// Reclaim unused space in this checkout's existing database.
+    pub fn gc(&self) -> Result<()> {
+        self.store(false, true)?.gc()
+    }
+}

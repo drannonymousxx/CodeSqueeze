@@ -1,0 +1,12 @@
+[package]
+name = "cs-git"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+git2 = { version = "0.20", default-features = false }
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"

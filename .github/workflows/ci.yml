@@ -1,0 +1,26 @@
+name: Rust CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install stable --profile minimal --component rustfmt --component clippy
+      - run: cargo +stable fmt --all -- --check
+      - run: cargo +stable check --locked --workspace --all-targets
+      - run: cargo +stable clippy --locked --workspace --all-targets --all-features -- -D warnings
+      - run: cargo +stable test --locked --workspace --all-features --all-targets
+      - run: cargo +stable doc --locked --workspace --no-deps
+      - run: cargo +stable build --locked --workspace --release
+      - run: cargo +stable run --locked -p cs-cli -- --version

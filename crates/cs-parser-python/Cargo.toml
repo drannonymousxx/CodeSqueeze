@@ -1,0 +1,9 @@
+[package]
+name = "cs-parser-python"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+cs-parser = { path = "../cs-parser" }
+tree-sitter-python = "0.25"

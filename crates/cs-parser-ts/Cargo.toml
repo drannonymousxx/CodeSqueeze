@@ -1,0 +1,10 @@
+[package]
+name = "cs-parser-ts"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+cs-parser = { path = "../cs-parser" }
+tree-sitter-typescript = "0.23"
+tree-sitter-javascript = "0.25"

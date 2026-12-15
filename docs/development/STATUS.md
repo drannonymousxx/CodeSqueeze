@@ -163,13 +163,13 @@ Run `python benchmarks/phase4_git.py <release-executable>` or use `python3` on U
 
 The Phase 4 gate passed on Windows, Ubuntu and macOS and was accepted at commit `73f8514`.
 
-## Phase 5 — PARTIAL
+## Phase 5 — PASS
 
 The `context` command generates candidates from FTS and exact syntax names, expands indexed imports and Git co-changes, and packs hash-verified source with per-chunk provenance. Continuations page through the ranked candidate set and reject stale inputs. The [retrieval decision](../adr/0004-context-retrieval.md) describes the design and limits. Existing commands, dependency versions and the SQLite schema remain compatible.
 
 ### Validation
 
-Windows 11 x86-64 MSVC passed the commands below and all 28 workspace tests. Ubuntu 24.04 WSL2 x86-64 passed 32 workspace tests and the release build. The native three-platform matrix is tracked in [GitHub Actions](https://github.com/drannonymousxx/CodeSqueeze/actions/workflows/ci.yml).
+Windows 11 x86-64 MSVC passed the commands below and all 28 workspace tests. Ubuntu 24.04 WSL2 x86-64 passed 32 workspace tests and the release build. The [native GitHub Actions matrix](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49543181295) passed on implementation commit `9fbacea`, with 28 tests on Windows, 32 on Ubuntu and 31 on macOS. Each runner passed formatting, compilation, Clippy, documentation generation, the release build and the version smoke check.
 
 ```sh
 cargo fmt --all -- --check
@@ -193,4 +193,4 @@ Run `python benchmarks/phase5_context.py <phase5-release> [phase4-release]` or u
 
 The fixture verifies that the definition ranks first, source stays within 512 bytes and continuation advances. The warm index comparison showed no slowdown on this fixture. Windows context remains substantially slower than WSL2. The measurements leave the causes, large-checkout latency and peak memory open. MCP request overhead excludes indexing and will be measured when the transport exists.
 
-Phases 6–17 are NOT STARTED.
+The golden relevance and bounded retrieval gate passed. Phase 6 can begin. Phases 6–17 are NOT STARTED.

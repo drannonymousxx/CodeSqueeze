@@ -1,5 +1,6 @@
 //! Local SQLite storage for a single checkout. All SQL stays in this crate.
 #![forbid(unsafe_code)]
+pub mod retrieval;
 mod schema;
 mod structure;
 use rusqlite::{

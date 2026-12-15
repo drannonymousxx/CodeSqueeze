@@ -53,12 +53,7 @@ fn read_regular(dir: &Dir, name: &str, max: u64) -> io::Result<Option<Vec<u8>>> 
     Ok((bytes.len() as u64 <= max).then_some(bytes))
 }
 
-/// Scan a canonical checkout root. Errors and cancellation abort the caller's transaction.
-pub fn scan<E: From<io::Error>>(
-    root: &Path,
-    cancelled: &AtomicBool,
-    mut visit: impl FnMut(&str, &str, &[u8; 32]) -> Result<(), E>,
-) -> Result<Stats, E> {
+fn open_root(root: &Path) -> io::Result<Dir> {
     let anchor = root
         .ancestors()
         .last()
@@ -73,10 +68,58 @@ pub fn scan<E: From<io::Error>>(
         .components()
     {
         let Component::Normal(name) = component else {
-            return Err(io::Error::from(io::ErrorKind::InvalidInput).into());
+            return Err(io::ErrorKind::InvalidInput.into());
         };
         dir = dir.open_dir_nofollow(name)?;
     }
+    Ok(dir)
+}
+
+/// Read indexed project keys using the same no-follow boundary as the scanner.
+pub struct Sources(Dir);
+
+impl Sources {
+    /// Open a canonical checkout root without following links in the route.
+    pub fn open(root: &Path) -> io::Result<Self> {
+        open_root(root).map(Self)
+    }
+
+    /// Read at most one MiB from a regular file beneath the checkout.
+    pub fn read(&self, key: &str) -> io::Result<Option<Vec<u8>>> {
+        let mut parts = key.split('/').peekable();
+        let mut parent = None;
+        if key.len() > 4096 || parts.clone().count() > 65 {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
+        while let Some(name) = parts.next() {
+            if !matches!(Path::new(name).components().next(), Some(Component::Normal(n)) if n == name)
+                || (cfg!(windows) && name.contains(':'))
+                || rules::hard_exclusion(name)
+            {
+                return Err(io::ErrorKind::InvalidInput.into());
+            }
+            let dir = parent.as_ref().unwrap_or(&self.0);
+            if parts.peek().is_none() {
+                // Reject reparse points before opening, as in the scanner.
+                let meta = dir.symlink_metadata(name)?;
+                if !meta.is_file() || is_link(&meta) {
+                    return Ok(None);
+                }
+                return read_regular(dir, name, 1024 * 1024);
+            }
+            parent = Some(dir.open_dir_nofollow(name)?);
+        }
+        Ok(None)
+    }
+}
+
+/// Scan a canonical checkout root. Errors and cancellation abort the caller's transaction.
+pub fn scan<E: From<io::Error>>(
+    root: &Path,
+    cancelled: &AtomicBool,
+    mut visit: impl FnMut(&str, &str, &[u8; 32]) -> Result<(), E>,
+) -> Result<Stats, E> {
+    let dir = open_root(root)?;
     let mut stats = Stats::default();
     walk(
         &dir,

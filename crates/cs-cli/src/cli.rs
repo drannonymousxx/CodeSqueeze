@@ -1,3 +1,4 @@
+mod context;
 use cs_core::{AppPaths, ConfigSource, diagnose};
 use std::{
     ffi::OsString,
@@ -13,6 +14,8 @@ Commands:
   doctor     Validate local configuration and inspect the data directory
   index      Refresh the index for the current directory
   search Q   Find indexed paths matching one literal phrase
+  context Q [--budget BYTES] [--continue HANDLE]
+             Retrieve ranked source with provenance and a continuation
   inspect P  Show syntax and imports for an indexed relative path
   git [P]    Show Git changes, recent revisions and co-changes, optionally for a path
   clean      Clear the current directory's index
@@ -44,6 +47,9 @@ impl fmt::Display for Error {
 
 pub fn run(mut args: impl Iterator<Item = OsString>, out: &mut impl Write) -> Result<(), Error> {
     let first = args.next();
+    if first.as_deref() == Some(std::ffi::OsStr::new("context")) {
+        return context::run(args, out);
+    }
     let query = if let Some(op @ ("search" | "inspect")) = first.as_deref().and_then(|s| s.to_str())
     {
         Some(

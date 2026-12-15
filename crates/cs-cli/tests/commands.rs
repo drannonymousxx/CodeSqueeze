@@ -58,6 +58,35 @@ impl Drop for Fixture {
 }
 
 #[test]
+fn context_reports_evidence_and_rejects_bad_options() {
+    let f = Fixture::new();
+    let checkout = f.0.join("checkout");
+    fs::create_dir(&checkout).unwrap();
+    fs::write(
+        checkout.join("réponse.rs"),
+        "fn answer() { println!(\"<answer>\"); }\n",
+    )
+    .unwrap();
+    let output = f
+        .command()
+        .current_dir(&checkout)
+        .args(["context", "answer", "--budget", "64"])
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(stdout.contains("evidence \"réponse.rs\" 0.."));
+    assert!(stdout.contains("syntax_boundary=true"));
+    assert!(stdout.contains("source \"fn answer()"));
+    f.run(&["context", "answer", "--budget", "0"], 2);
+    f.run(&["context", "answer", "--continue", "wrong"], 2);
+    f.run(
+        &["context", "answer", "--budget", "64", "--budget", "128"],
+        2,
+    );
+}
+
+#[test]
 fn doctor_checks_existing_data_location() {
     let f = Fixture::new();
     let data = if cfg!(target_os = "macos") {
@@ -302,9 +331,11 @@ fn git_is_optional_and_file_filter_is_an_exact_index_key() {
     assert_eq!(f.run(&["git"], 0).stdout, b"git=absent\n");
     f.run(&["git", "../escape"], 2);
     f.run(&["git", "file", "extra"], 2);
+    let root = f.0.join("checkout");
+    fs::create_dir(&root).unwrap();
     let git = |args: &[&str]| {
         let result = Command::new("git")
-            .current_dir(&f.0)
+            .current_dir(&root)
             .env("GIT_CONFIG_NOSYSTEM", "1")
             .env("GIT_CONFIG_GLOBAL", f.0.join("missing-config"))
             .env_remove("GIT_DIR")
@@ -315,9 +346,14 @@ fn git_is_optional_and_file_filter_is_an_exact_index_key() {
             .unwrap();
         assert!(result.status.success(), "{result:?}");
     };
+    let invoke = |args: &[&str]| {
+        let output = f.command().current_dir(&root).args(args).output().unwrap();
+        assert!(output.status.success(), "{output:?}");
+        String::from_utf8(output.stdout).unwrap()
+    };
     git(&["init", "-b", "fixture"]);
-    fs::write(f.0.join("one"), "sensitive file contents").unwrap();
-    fs::write(f.0.join("two"), "data").unwrap();
+    fs::write(root.join("one"), "sensitive file contents").unwrap();
+    fs::write(root.join("two"), "data").unwrap();
     git(&["add", "one", "two"]);
     git(&[
         "-c",
@@ -328,16 +364,23 @@ fn git_is_optional_and_file_filter_is_an_exact_index_key() {
         "-m",
         "sensitive message",
     ]);
-    fs::write(f.0.join("one"), "modified").unwrap();
-    fs::write(f.0.join("other"), "new").unwrap();
-    let out = String::from_utf8(f.run(&["git", "one"], 0).stdout).unwrap();
+    fs::write(root.join("one"), "modified").unwrap();
+    fs::write(root.join("other"), "new").unwrap();
+    let out = invoke(&["git", "one"]);
     assert!(out.contains("branch=\"fixture\""));
     assert!(out.contains("unstaged=modified"));
     assert!(out.contains("together 1 \"one\" \"two\""));
     assert!(!out.contains("sensitive") && !out.contains("other"));
-    assert!(
-        String::from_utf8(f.run(&["git", "unknown"], 0).stdout)
-            .unwrap()
-            .contains("changes=0 partial_status=false revisions=0")
-    );
+    assert!(invoke(&["git", "unknown"]).contains("changes=0 partial_status=false revisions=0"));
+    let context = invoke(&["context", "modified"]);
+    let seed = context
+        .lines()
+        .find(|line| line.starts_with("evidence \"one\""))
+        .unwrap();
+    assert!(seed.contains("current_change: true") && seed.contains("recent_revision: true"));
+    let related = context
+        .lines()
+        .find(|line| line.starts_with("evidence \"two\""))
+        .unwrap();
+    assert!(related.contains("co_changes: 1") && related.contains("lexical_terms: 0"));
 }

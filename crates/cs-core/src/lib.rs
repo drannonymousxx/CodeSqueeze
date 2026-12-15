@@ -2,6 +2,7 @@
 #![forbid(unsafe_code)]
 pub mod git;
 pub mod project;
+pub mod retrieval;
 mod syntax;
 pub use cs_storage::Error as IndexError;
 

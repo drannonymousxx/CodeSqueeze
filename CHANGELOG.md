@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added `context` for ranked source with byte budgets, provenance and continuation across result pages.
+
 - Added read-only Git change summaries, recent first-parent history and co-change counts via `contextsqueeze git [path]`.
 
 - Added incremental Tree-sitter extraction, local module relationships, `inspect`, and schema v2 backfill for existing indexes.

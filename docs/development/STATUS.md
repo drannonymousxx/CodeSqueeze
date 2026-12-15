@@ -14,7 +14,7 @@ cargo test --locked --workspace --all-targets
 cargo clippy --locked --workspace --all-targets -- -D warnings
 ```
 
-Remote CI is UNVERIFIED. The competitor capability baseline and reproducible task selection remain open. The Phase 1 execution request authorized proceeding with the local foundation while these Phase 0 items are tracked here.
+Remote CI had not run at this gate. The [accepted Phase 4 run](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49538004832) later passed on native Windows, Ubuntu and macOS, superseding earlier platform deferrals for the integrated baseline. The competitor capability baseline and reproducible task selection remain open.
 
 ## Phase 1 — PARTIAL
 
@@ -58,7 +58,7 @@ The temporary Windows toolchain and build outputs live under ignored `target/`. 
 
 ### Remaining gate
 
-Phase 1 was conditionally accepted for continued development. Native macOS execution is DEFERRED until a runner is available and required before public release. Remote GitHub Actions is UNVERIFIED.
+Phase 1 was conditionally accepted for continued development. Native macOS and GitHub Actions had not run at this gate. The accepted Phase 4 matrix later covered the integrated workspace.
 
 ## Phase 2 — PASS
 
@@ -80,7 +80,7 @@ cargo build --locked --workspace --release
 cargo check --locked --workspace --all-targets --target aarch64-apple-darwin
 ```
 
-Windows ran 11 tests (6 CLI, 2 core, 3 persistence). Ubuntu 24.04 WSL2 x86-64 ran the same locked test and release commands, with 14 tests (9 CLI, 2 core, 3 persistence). Apple Silicon cross-check used Clang, llvm-ar and Zig 0.13 Darwin headers for bundled SQLite. Native macOS linking and runtime remain DEFERRED.
+Windows ran 11 tests (6 CLI, 2 core, 3 persistence). Ubuntu 24.04 WSL2 x86-64 ran the same locked test and release commands, with 14 tests (9 CLI, 2 core, 3 persistence). The Apple Silicon cross-check used Clang, llvm-ar and Zig 0.13 Darwin headers for bundled SQLite. Native macOS was deferred at the time and later covered by the Phase 4 matrix.
 
 Manual Windows release checks passed for --help, --version, version, paths and doctor (exit 0), an unknown command and search without a phrase (exit 2). Integration tests exercise all four new commands and operational failures (exit 1).
 
@@ -106,7 +106,7 @@ The [syntax decision](../adr/0002-repository-intelligence.md) covers five new cr
 
 ### Validation
 
-Windows 11 x86-64 MSVC passed all commands below using Rust 1.100.1. Windows passed 16 tests (7 CLI, 2 checkout, 3 syntax and graph, 4 storage). Ubuntu 24.04 WSL2 x86-64 passed 19 tests, including three additional Unix/Linux cases, and the release build. Apple Silicon cross-check passed with Clang and Darwin headers. Native macOS is DEFERRED and GitHub Actions remains UNVERIFIED.
+Windows 11 x86-64 MSVC passed all commands below using Rust 1.100.1. Windows passed 16 tests (7 CLI, 2 checkout, 3 syntax and graph, 4 storage). Ubuntu 24.04 WSL2 x86-64 passed 19 tests, including three additional Unix/Linux cases, and the release build. Apple Silicon cross-check passed with Clang and Darwin headers. The later Phase 4 matrix superseded this phase's native macOS and GitHub Actions deferrals for the integrated workspace.
 
 ```sh
 cargo fmt --all -- --check
@@ -161,4 +161,36 @@ cargo check --locked --workspace --all-targets --target aarch64-apple-darwin
 
 Run `python benchmarks/phase4_git.py <release-executable>` or use `python3` on Ubuntu. The 40-commit fixture verifies a 32-commit history window, a partial-history marker, a modified file and 32 co-changes. End-to-end medians across 11 warm runs were 651.51 ms on Windows and 7.89 ms on Ubuntu WSL2. Both hosts reported 16 logical CPUs. These timings include process startup and output. Attribution of the Windows latency and behavior on large checkouts remain open. Windows index refresh performance and the Phase 0 competitor baseline also remain open.
 
-The Phase 4 gate is met and Phase 5 can begin. Phases 5–17 are NOT STARTED.
+The Phase 4 gate passed on Windows, Ubuntu and macOS and was accepted at commit `73f8514`.
+
+## Phase 5 — PARTIAL
+
+The `context` command generates candidates from FTS and exact syntax names, expands indexed imports and Git co-changes, and packs hash-verified source with per-chunk provenance. Continuations page through the ranked candidate set and reject stale inputs. The [retrieval decision](../adr/0004-context-retrieval.md) describes the design and limits. Existing commands, dependency versions and the SQLite schema remain compatible.
+
+### Validation
+
+Windows 11 x86-64 MSVC passed the commands below and all 28 workspace tests. Ubuntu 24.04 WSL2 x86-64 passed 32 workspace tests and the release build. The native three-platform matrix is tracked in [GitHub Actions](https://github.com/drannonymousxx/CodeSqueeze/actions/workflows/ci.yml).
+
+```sh
+cargo fmt --all -- --check
+cargo check --locked --workspace --all-targets
+cargo test --locked --workspace --all-targets
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo doc --locked --workspace --no-deps
+cargo build --locked --workspace --release
+```
+
+Golden tests cover definition ranking, import and test relationships, Git co-change expansion, exact source ranges, Unicode, duplicate evidence, budget and candidate overflow, deterministic pages, stale handles, empty/invalid requests, cancellation, Git and syntax fallback, and Unix symlink boundaries. Existing tests cover index compatibility, migration and storage protections. The release fixture checks ranking, output size, repeatability and continuation using the public CLI.
+
+### Release benchmark
+
+Run `python benchmarks/phase5_context.py <phase5-release> [phase4-release]` or use `python3` in Linux. The disposable non-Git checkout contains 128 TypeScript files totaling 48,019 bytes. Both hosts reported 16 logical CPUs. Warm figures use 11 samples. Each context measurement includes startup, refresh, ranking and output. The p95 uses the nearest-rank method. The baseline executable was built from accepted commit `73f8514` with the same release settings.
+
+| Environment | Cold context | Warm context p50 | Warm context p95 | Warm index p50 | Phase 4 warm index p50 |
+|---|---:|---:|---:|---:|---:|
+| Windows 11 x86-64 | 1109.47 ms | 742.23 ms | 1025.53 ms | 708.17 ms | 741.76 ms |
+| Ubuntu 24.04 WSL2 x86-64 | 95.41 ms | 9.09 ms | 11.91 ms | 7.21 ms | 7.38 ms |
+
+The fixture verifies that the definition ranks first, source stays within 512 bytes and continuation advances. The warm index comparison showed no slowdown on this fixture. Windows context remains substantially slower than WSL2. The measurements leave the causes, large-checkout latency and peak memory open. MCP request overhead excludes indexing and will be measured when the transport exists.
+
+Phases 6–17 are NOT STARTED.

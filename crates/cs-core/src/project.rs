@@ -13,9 +13,9 @@ pub use cs_storage::SCHEMA_VERSION;
 
 /// Canonical checkout and its isolated, derived database.
 pub struct Project {
-    root: PathBuf,
+    pub(crate) root: PathBuf,
     database: PathBuf,
-    identity: Vec<u8>,
+    pub(crate) identity: Vec<u8>,
 }
 
 fn root_bytes(path: &Path) -> Vec<u8> {
@@ -87,7 +87,7 @@ impl Project {
         })
     }
 
-    fn store(&self, create: bool, write: bool) -> Result<Store> {
+    pub(crate) fn store(&self, create: bool, write: bool) -> Result<Store> {
         if create {
             let parent = self
                 .database

@@ -65,6 +65,19 @@ The history window covers up to 32 first-parent commits. Check `partial_history`
 
 The [Git decision](docs/adr/0003-git-signals.md) describes bounds, supported layouts and privacy. The application uses a linked Git library. The CLI integration fixture and Git benchmark require the Git executable.
 
+### Ranked task context
+
+```text
+contextsqueeze context "reconcileLedger" --budget 2048
+contextsqueeze context "reconcileLedger" --budget 2048 --continue HANDLE
+```
+
+This command refreshes the local index and returns ranked source with the path, half-open UTF-8 byte range, scoring features and truncation status for each chunk. It prefers matching declarations and uses line windows when syntax is unavailable or too large. Source is printed as a quoted, escaped string.
+
+The budget counts source bytes and defaults to 4,096. Use the same task and budget with the returned handle to retrieve the next page. Start a fresh request if the candidate list changes. When `recommend_source=true`, inspect the original files or refine the task. Empty results and `candidates_limited=true` leave open the possibility of other matches.
+
+The [retrieval decision](docs/adr/0004-context-retrieval.md) describes limits, privacy, ranking and the source-read boundary.
+
 ### Local configuration
 
 `paths` prints the config file and data directory as quoted, escaped paths. Each base below contains a `contextsqueeze` subdirectory. The config file is named `config.toml`.

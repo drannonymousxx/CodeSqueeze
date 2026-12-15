@@ -296,6 +296,20 @@ Run `python -B scripts/gemini_adapter_smoke.py <release-executable> --benchmark`
 | Windows x86-64 | 371.34 ms | 925.73 ms | 734.96 ms | 703.74 ms | 659.26 ms |
 | Ubuntu WSL2 x86-64 | 3.40 ms | 56.66 ms | 13.21 ms | 13.77 ms | 57.68 ms |
 
-## Phase 10 — PARTIAL
+## Phase 10 — PASS
 
-The [session handoff guide](../integrations/sessions.md) documents save, resume, forget and retention. The [storage decision](../adr/0009-session-handoffs.md) records the project identity, schema 3 migration and stale-source handling. The competitive runner and model task-quality comparison belong to Phase 12 in the engineering blueprint. This phase measures handoff correctness and local costs on a deterministic fixture. Native acceptance is pending. Phases 11–17 are NOT STARTED.
+The [session handoff guide](../integrations/sessions.md) documents save, resume, forget and retention. The [storage decision](../adr/0009-session-handoffs.md) records the project identity, schema 3 migration and stale-source handling. The competitive runner and model task-quality comparison belong to Phase 12 in the engineering blueprint. This phase measures handoff correctness and local costs on a deterministic fixture. Phases 11–17 are NOT STARTED.
+
+### Validation
+
+The Phase 9 baseline matched local and remote `main` at `33b7e56`, and its final three-platform run was confirmed green. The [Phase 10 native run](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49609903159) passed on implementation commit `b3cdf0d`. Windows passed 43 Rust tests, Ubuntu 48 and macOS 47. Each job passed formatting, locked workspace compilation, Clippy, tests, documentation, release build and all five release fixtures.
+
+The release MCP, Codex, Claude Code, Gemini CLI and cross-host handoff fixtures passed on Windows and Ubuntu WSL2. The handoff fixture starts separate release MCP processes with the launch descriptors written by the three adapters. It checks shared identity, checkout isolation, source changes, ignore changes, missing or linked source, revision conflicts, retention and cleanup. Rust integration tests cover concurrent writers, rollback on cancellation, index hash changes and schema 2 upgrade with expiry. The installed Windows Codex, Claude Code and Gemini CLI clients also passed isolated regression checks and discovered the new tools. Gemini used Node 22.16.0.
+
+Windows passed `cargo fmt --all -- --check`, locked workspace check, test, Clippy, documentation and release build. Ubuntu WSL2 passed locked workspace check, test, documentation and release build. The local WSL2 toolchain lacked rustfmt, so the native Ubuntu runner supplies its formatting and Clippy evidence.
+
+### Measured costs
+
+The [Phase 10 report](../benchmarks/phase10-sessions.md) records a pinned release, before-and-after source verification and 21 paired warm runs per OS. Windows median latency was 110.90 ms for fresh retrieval and 17.50 ms for resume. Ubuntu WSL2 medians were 4.54 ms and 1.72 ms. Both paths returned the same 35 source bytes on every warm trial. There are no model-token or competitor measurements for this phase.
+
+The host-switching gate passed. Phase 11 is ready. Claude local scope still rejects linked worktrees and submodules. The Windows Gemini regression used Node 22 because the Phase 9 Node 24 shutdown assertion remains open.

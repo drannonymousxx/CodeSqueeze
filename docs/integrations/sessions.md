@@ -29,4 +29,4 @@ python -B scripts/session_smoke.py target/release/contextsqueeze
 python -B benchmarks/phase10_sessions.py target/release/contextsqueeze "$(git rev-parse HEAD)"
 ```
 
-Use the `.exe` path on Windows. The release smoke uses isolated profiles and the command and root written by each actual adapter. It talks to the release MCP server with fixture clients. The benchmark prints versioned JSON for the session path and requires no external host or model.
+Use the `.exe` path on Windows. The release smoke uses isolated profiles and the command and root written by each actual adapter. It talks to the release MCP server with fixture clients. The benchmark prints versioned JSON for the session path and requires no external host or model. See [measured results](../benchmarks/phase10-sessions.md).

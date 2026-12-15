@@ -170,8 +170,20 @@ def exercise(binary, base):
             binary, root, env, "inspect", "λ receipt.rs")
         assert payload(c.call("symbol", {"path": "note data.go"}))["analysis"] == "unsupported"
         assert payload(c.call("search", {"query": "external_secret"}))["paths"] == []
-        (root / "λ receipt.rs").write_text("fn ledger() { println!(\"changed\"); }\n", encoding="utf-8")
-        assert c.call("context", deeper)["result"]["isError"]
+        db = only_index(base)
+        with closing(sqlite3.connect(db)) as locker:
+            locker.execute("BEGIN IMMEDIATE")
+            stale_id = c.start("tools/call", {
+                "name": "context", "arguments": deeper,
+                "_meta": {"progressToken": "stale"},
+            })
+            assert c.receive()["params"]["progressToken"] == "stale"
+            (root / "λ receipt.rs").write_text(
+                "fn ledger() { println!(\"changed\"); }\n", encoding="utf-8")
+            locker.rollback()
+        stale = c.receive()
+        assert stale["id"] == stale_id and stale["result"]["isError"], stale
+        assert "context changed" in stale["result"]["content"][0]["text"], stale
         assert c.call("symbol", {"path": "../external.rs"})["result"]["isError"]
         assert c.call("symbol", {"path": "C:/external.rs"})["result"]["isError"]
         assert c.call("search", {"query": "x", "limit": 51})["result"]["isError"]
@@ -188,7 +200,6 @@ def exercise(binary, base):
         # A real transaction holds the SQLite writer lock while the context call
         # tries to refresh it. Progress and a concurrent busy reply confirm an
         # active request before cancellation. A read after release proves recovery.
-        db = only_index(base)
         with closing(sqlite3.connect(db)) as locker:
             locker.execute("BEGIN IMMEDIATE")
             cancel_id = c.start("tools/call", {

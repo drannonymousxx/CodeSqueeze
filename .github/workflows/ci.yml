@@ -37,3 +37,4 @@ jobs:
           python scripts/mcp_smoke.py "$binary"
           python -B scripts/codex_adapter_smoke.py "$binary"
           python -B scripts/claude_adapter_smoke.py "$binary"
+          python -B scripts/gemini_adapter_smoke.py "$binary"

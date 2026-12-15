@@ -1,6 +1,7 @@
 //! Operations shared by local host adapters.
 #![deny(unsafe_code)]
 
+pub mod json_patch;
 pub mod probe;
 pub mod storage;
 #[cfg(windows)]

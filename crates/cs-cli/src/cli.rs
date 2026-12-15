@@ -13,15 +13,15 @@ Commands:
   version    Show the application version
   paths      Show global configuration and data locations
   doctor     Validate local configuration and inspect the data directory
-  detect codex|claude
+  detect codex|claude|gemini
              Report host availability and ContextSqueeze configuration
-  setup [codex|claude] [--root DIRECTORY] [--dry-run]
+  setup [codex|claude|gemini] [--root DIRECTORY] [--dry-run]
              Configure a host to launch the local ContextSqueeze server
-  doctor codex|claude
+  doctor codex|claude|gemini
              Check the host configuration and verify MCP connectivity
-  uninstall codex|claude
+  uninstall codex|claude|gemini
              Remove the managed MCP entry
-  restore codex|claude
+  restore codex|claude|gemini
              Restore the configuration from before the last adapter mutation
   index      Refresh the index for the current directory
   search Q   Find indexed paths matching one literal phrase

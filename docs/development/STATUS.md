@@ -239,7 +239,7 @@ Run `python -B benchmarks/phase7_codex.py <release-executable>`. Each sample use
 
 ## Phase 8 — PASS
 
-The [Claude Code guide](../integrations/claude.md) documents the local-scope adapter, isolated release fixture and benchmark. The [configuration decision](../adr/0007-claude-code-adapter.md) records the observed host schema, checked publication and entry-only restore. The isolated setup, host connectivity and rollback gate passed. Phase 9 can begin. Phases 9–17 are NOT STARTED.
+The [Claude Code guide](../integrations/claude.md) documents the local-scope adapter, isolated release fixture and benchmark. The [configuration decision](../adr/0007-claude-code-adapter.md) records the observed host schema, checked publication and entry-only restore. The isolated setup, host connectivity and rollback gate passed. Phase 8 was accepted at `c7cc454`. Claude local scope still rejects linked worktrees and submodules.
 
 ### Local validation
 
@@ -261,3 +261,7 @@ Run `python -B benchmarks/phase8_claude.py <release-executable>`. Medians use fi
 | Ubuntu WSL2 x86-64 | 3.55 ms | 50.23 ms | 13.11 ms | 13.26 ms | 53.36 ms |
 
 The Windows Codex fixture on the same release binary measured 366.32, 883.48, 723.36, 689.71 and 608.40 ms respectively. An earlier Windows Claude run while builds were active was slower. The paired small-fixture measurements establish a baseline without attributing the wider Windows-to-WSL2 disparity.
+
+## Phase 9 — PARTIAL
+
+The [Gemini CLI guide](../integrations/gemini.md) documents user-scope setup, doctor, uninstall and restore. The [architecture decision](../adr/0008-gemini-cli-adapter.md) records the settings and recovery boundaries. Native CI and release acceptance evidence are pending. Phases 10–17 are NOT STARTED.

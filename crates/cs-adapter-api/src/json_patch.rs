@@ -1,5 +1,8 @@
 //! Edit a JSON object member while keeping all surrounding source bytes.
-use crate::Error;
+/// JSON object could not be read or edited unambiguously.
+#[derive(Debug, thiserror::Error)]
+#[error("invalid or ambiguous JSON object")]
+pub struct Error;
 use serde::de::{self, Deserializer, MapAccess, Visitor};
 use serde_json::value::RawValue;
 use std::{fmt, ops::Range};
@@ -33,7 +36,7 @@ impl<'de> serde::Deserialize<'de> for Members<'de> {
 }
 
 fn object(text: &str) -> Result<Members<'_>, Error> {
-    serde_json::from_str(text).map_err(|_| Error::InvalidConfig)
+    serde_json::from_str(text).map_err(|_| Error)
 }
 
 pub fn unique_object(text: &str) -> Result<(), Error> {
@@ -66,11 +69,11 @@ fn splice(text: &str, range: Range<usize>, replacement: &str) -> String {
 }
 
 fn find_byte(text: &str, byte: char) -> Result<usize, Error> {
-    text.find(byte).ok_or(Error::InvalidConfig)
+    text.find(byte).ok_or(Error)
 }
 
 pub fn edit(text: &str, keys: &[&str], new: Option<&str>) -> Result<String, Error> {
-    let (&key, tail) = keys.split_first().ok_or(Error::InvalidConfig)?;
+    let (&key, tail) = keys.split_first().ok_or(Error)?;
     let fields = object(text)?.0;
     if let Some(at) = fields.iter().position(|(name, _)| name == key) {
         let range = position(text, fields[at].1.get());
@@ -102,7 +105,7 @@ pub fn edit(text: &str, keys: &[&str], new: Option<&str>) -> Result<String, Erro
     for segment in tail.iter().rev() {
         value = format!("{{{}:{value}}}", serde_json::json!(segment));
     }
-    let end = text.rfind('}').ok_or(Error::InvalidConfig)?;
+    let end = text.rfind('}').ok_or(Error)?;
     let comma = if fields.is_empty() { "" } else { "," };
     Ok(splice(
         text,

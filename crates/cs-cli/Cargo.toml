@@ -11,6 +11,7 @@ path = "src/main.rs"
 [dependencies]
 cs-adapter-api = { path = "../cs-adapter-api" }
 cs-adapter-claude = { path = "../cs-adapter-claude" }
+cs-adapter-gemini = { path = "../cs-adapter-gemini" }
 cs-adapter-codex = { path = "../cs-adapter-codex" }
 cs-core = { path = "../cs-core" }
 cs-mcp = { path = "../cs-mcp" }

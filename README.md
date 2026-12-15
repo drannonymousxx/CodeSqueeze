@@ -90,6 +90,10 @@ Run `contextsqueeze setup codex --dry-run` from the checkout to preview the chan
 
 From the project, run `contextsqueeze setup claude --dry-run` and then `contextsqueeze setup claude`. The local registration stays in your Claude profile. Use `contextsqueeze doctor claude` to check the configuration. The [Claude Code guide](docs/integrations/claude.md) covers scope, backups, uninstall and restore.
 
+### Gemini CLI setup
+
+From the checkout, run `contextsqueeze setup gemini --dry-run` to preview the user-scope registration, then `contextsqueeze setup gemini`. Use `contextsqueeze doctor gemini` to check it. The [Gemini CLI guide](docs/integrations/gemini.md) covers profiles, backups, uninstall and restore.
+
 ### Local configuration
 
 `paths` prints the config file and data directory as quoted, escaped paths. Each base below contains a `contextsqueeze` subdirectory. The config file is named `config.toml`.

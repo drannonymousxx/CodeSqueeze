@@ -1,11 +1,10 @@
 //! Claude Code local-scope MCP integration.
 #![forbid(unsafe_code)]
 
-mod json_patch;
 mod project;
 
 use cap_std::fs::Dir;
-use cs_adapter_api::{Capabilities, Change, HostAdapter, probe, storage};
+use cs_adapter_api::{Capabilities, Change, HostAdapter, json_patch, probe, storage};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
@@ -49,6 +48,12 @@ pub enum Error {
     Mcp,
     #[error(transparent)]
     Storage(#[from] storage::Error),
+}
+
+impl From<json_patch::Error> for Error {
+    fn from(_: json_patch::Error) -> Self {
+        Self::InvalidConfig
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -238,6 +243,7 @@ impl Snapshot {
             .map(|text| json_patch::lookup(text, &["mcpServers", NAME]))
             .transpose()
             .map(|entry| entry.flatten().is_some())
+            .map_err(Error::from)
     }
 
     fn change(&self, key: &str, target: Option<&Entry>) -> Result<String, Error> {

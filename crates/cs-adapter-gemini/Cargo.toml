@@ -1,0 +1,16 @@
+[package]
+name = "cs-adapter-gemini"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+cs-adapter-api = { path = "../cs-adapter-api" }
+cap-std = "3"
+blake3 = { version = "1", features = ["pure"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"

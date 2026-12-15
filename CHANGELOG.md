@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Gemini CLI setup, health checks and conflict-aware uninstall and restore for a user-scope MCP registration.
+
 - Added Claude Code local MCP setup, health checks and conflict-aware uninstall and restore.
 
 - Added Codex detection, MCP setup, health checks, uninstall and conflict-aware config restore.

@@ -169,6 +169,7 @@ dependencies = [
  "cap-std",
  "libc",
  "rustix",
+ "serde",
  "serde_json",
  "tempfile",
  "thiserror",
@@ -200,12 +201,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "cs-adapter-gemini"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "cap-std",
+ "cs-adapter-api",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror",
+]
+
+[[package]]
 name = "cs-cli"
 version = "0.1.0"
 dependencies = [
  "cs-adapter-api",
  "cs-adapter-claude",
  "cs-adapter-codex",
+ "cs-adapter-gemini",
  "cs-core",
  "cs-mcp",
 ]

@@ -2,6 +2,7 @@ use super::Error;
 use cs_adapter_api::{Change, HostAdapter};
 use cs_adapter_claude::Claude;
 use cs_adapter_codex::{Codex, Detection as CodexDetection, State};
+use cs_adapter_gemini::Gemini;
 use std::{ffi::OsString, io::Write, path::PathBuf};
 
 struct Report {
@@ -78,6 +79,17 @@ struct Host {
     config: &'static str,
 }
 
+impl From<cs_adapter_gemini::Detection> for Report {
+    fn from(detection: cs_adapter_gemini::Detection) -> Self {
+        Self {
+            available: detection.available,
+            home: detection.home,
+            label: detection.label,
+            repair: detection.repair,
+        }
+    }
+}
+
 fn adapter_error(error: impl std::error::Error + 'static) -> Error {
     Error::Adapter(Box::new(error))
 }
@@ -91,6 +103,7 @@ pub(super) fn dispatch(
     let key = match first.as_deref().and_then(|value| value.to_str()) {
         Some("codex") => "codex",
         Some("claude") => "claude",
+        Some("gemini") => "gemini",
         _ if command == "setup" => "codex",
         _ => return Err(Error::Usage),
     };
@@ -111,7 +124,15 @@ pub(super) fn dispatch(
         return Err(Error::Usage);
     }
     let root = root.unwrap_or_else(|| PathBuf::from("."));
-    if key == "claude" {
+    if key == "gemini" {
+        let host = Host {
+            key,
+            name: "Gemini CLI",
+            config: "settings.json",
+        };
+        let adapter = Gemini::discover().map_err(adapter_error)?;
+        run(command, &root, preview, host, adapter, out)
+    } else if key == "claude" {
         let host = Host {
             key,
             name: "Claude Code",
@@ -185,7 +206,12 @@ where
             Ok(())
         }
         "setup" => {
-            match adapter.preview(root).map_err(adapter_error)? {
+            let proposed = adapter.preview(root).map_err(adapter_error)?;
+            if host.key == "gemini" {
+                writeln!(out, "The user-scope registration is visible across Gemini CLI sessions and points to one checkout.")
+                    .map_err(Error::Output)?;
+            }
+            match proposed {
                 Change::Updated => writeln!(out, "{name} setup will back up {} and write the managed contextsqueeze MCP entry for checkout {:?}.", host.config, root),
                 Change::Unchanged => writeln!(out, "{name} setup found the same managed MCP entry."),
             }.map_err(Error::Output)?;

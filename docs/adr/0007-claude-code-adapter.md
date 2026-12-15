@@ -1,0 +1,19 @@
+# 0007 — Claude Code local MCP registration
+
+## Claude configuration contract
+
+Anthropic documents stdio, HTTP, SSE, and WebSocket MCP transports, along with named scopes and the `mcp add`, `mcp add-json`, `mcp remove`, `mcp list` and `mcp get` commands. Local scope stores a server in `.claude.json` under `projects[projectKey].mcpServers`. Project scope uses the repository's `.mcp.json`. User scope uses top-level `mcpServers` in `.claude.json`. Local takes precedence over project and then user. Managed servers can take precedence over those, and launch settings can choose a different source. Stdio entries contain type, executable, structured arguments and optional environment values. This adapter uses no environment overrides in the entry and rejects interpolated launch paths. [Anthropic MCP documentation](https://code.claude.com/docs/en/mcp)
+
+Installed Windows Claude Code 2.1.333 confirmed the documented local JSON layout, absolute forward-slash project keys, Git-root scope for a nested directory and `CLAUDE_CONFIG_DIR/.claude.json` when that environment variable is set. Its installed help confirms `add-json` can read from stdin, `remove` takes an explicit scope and `get` reports local health. A stale command can remain registered and fail to connect. We use local scope so the setup command neither registers a checkout globally nor adds a potentially shareable file to the repository.
+
+## Mutation choice
+
+The official CLI is useful for manual management and acceptance testing. Its add/remove interface does not expose a checked version or conditional update for the existing file or entry. Replacing an entry with remove followed by add would introduce a gap and could remove a concurrently changed registration. The adapter therefore patches the documented local JSON member through the Phase 7 no-follow transaction primitives. It does not invoke Claude CLI or consult unrelated host configuration during normal operation. The installed CLI acceptance independently checks that the result is visible and usable.
+
+JSON strings and nesting are parsed with serde_json. A raw-value visitor rejects duplicate keys along the edited path and preserves surrounding bytes, including unknown numeric representations. Setup performs an initial check, validates the candidate and verifies the current executable's MCP connection. The transaction compares the config and journal again under the adapter lock. Native atomic publication keeps any unexpected displaced bytes in a recovery file. Tests inject edits before and after the last comparison. The adapter assumes a trusted, user-owned configuration directory. It will not follow config, backup or directory symlinks.
+
+## Ownership and rollback
+
+The private journal records the exact structural values owned by the adapter and one bounded full source backup with the latest operation. An interrupted write can recognize its before-state when the source still matches exactly. A user edit to the managed registration makes it ineligible for removal or restoration. Restore changes the selected member only and preserves newer unrelated content. It can restore an entry left by an uninstall, or remove an entry created by setup. Recovery files block further mutation until reviewed.
+
+The same `cs-adapter-api` trait, CLI orchestration, bounded MCP child probe and platform storage primitives serve Codex and Claude. Claude JSON ownership and project resolution stay in `cs-adapter-claude`. Codex keeps its existing TOML contract and file names. Phase 1–6 code is unchanged. The only native calls are the Windows ACL and replacement functions moved unchanged from the Codex adapter into the shared module. New serde features are enabled on already locked dependencies. The adapter introduces no runtime networking, telemetry or repository process execution. Real host verification uses a loopback endpoint in the optional test only.

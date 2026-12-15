@@ -1,5 +1,11 @@
 //! Operations shared by local host adapters.
-#![forbid(unsafe_code)]
+#![deny(unsafe_code)]
+
+pub mod probe;
+pub mod storage;
+#[cfg(windows)]
+#[allow(unsafe_code)]
+mod windows;
 
 use std::path::Path;
 

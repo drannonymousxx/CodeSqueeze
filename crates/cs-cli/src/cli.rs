@@ -13,15 +13,15 @@ Commands:
   version    Show the application version
   paths      Show global configuration and data locations
   doctor     Validate local configuration and inspect the data directory
-  detect codex
-             Report Codex and its ContextSqueeze configuration
-  setup [codex] [--root DIRECTORY] [--dry-run]
-             Configure Codex to launch the local ContextSqueeze server
-  doctor codex
-             Check the Codex configuration and verify MCP connectivity
-  uninstall codex
+  detect codex|claude
+             Report host availability and ContextSqueeze configuration
+  setup [codex|claude] [--root DIRECTORY] [--dry-run]
+             Configure a host to launch the local ContextSqueeze server
+  doctor codex|claude
+             Check the host configuration and verify MCP connectivity
+  uninstall codex|claude
              Remove the managed MCP entry
-  restore codex
+  restore codex|claude
              Restore the configuration from before the last adapter mutation
   index      Refresh the index for the current directory
   search Q   Find indexed paths matching one literal phrase
@@ -40,7 +40,7 @@ Options:
 
 pub enum Error {
     Usage,
-    Adapter(cs_adapter_codex::Error),
+    Adapter(Box<dyn std::error::Error>),
     Application(cs_core::Error),
     Index(cs_core::IndexError),
     Git(cs_core::git::Error),

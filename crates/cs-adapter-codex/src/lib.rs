@@ -1,11 +1,8 @@
 //! Codex user configuration adapter. Repository paths never select the configuration directory.
-#![deny(unsafe_code)]
+#![forbid(unsafe_code)]
 mod config_fs;
 mod document;
 mod probe;
-#[cfg(windows)]
-#[allow(unsafe_code)]
-mod windows;
 
 use cap_std::fs::Dir;
 use config_fs::{BACKUP, CONFIG, MAX_BACKUP, MAX_CONFIG};

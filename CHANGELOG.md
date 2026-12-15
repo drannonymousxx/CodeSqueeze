@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added Claude Code local MCP setup, health checks and conflict-aware uninstall and restore.
+
 - Added Codex detection, MCP setup, health checks, uninstall and conflict-aware config restore.
 
 - Added a local MCP stdio server for ranked context, indexed search, syntax facts and project status.

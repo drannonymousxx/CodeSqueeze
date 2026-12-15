@@ -1,0 +1,15 @@
+[package]
+name = "cs-adapter-claude"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[dependencies]
+cs-adapter-api = { path = "../cs-adapter-api" }
+cap-std = "3"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"

@@ -218,7 +218,7 @@ Warm indexed MCP search met the provisional 50 ms p50 and 200 ms p95 targets on 
 
 ## Phase 7 — PASS
 
-The [Codex guide](../integrations/codex.md) documents detection, dry-run, setup, doctor, uninstall and restore. The [adapter decision](../adr/0006-codex-adapter.md) covers ownership, bounded backups, platform-specific atomic replacement and recovery. The fresh-machine setup and rollback gate passed. Phase 8 can begin. Phases 8–17 are NOT STARTED.
+The [Codex guide](../integrations/codex.md) documents detection, dry-run, setup, doctor, uninstall and restore. The [adapter decision](../adr/0006-codex-adapter.md) covers ownership, bounded backups, platform-specific atomic replacement and recovery. Phase 7 was accepted at commit `d7dbaa5`.
 
 ### Local validation
 
@@ -236,3 +236,7 @@ Run `python -B benchmarks/phase7_codex.py <release-executable>`. Each sample use
 |---|---:|---:|---:|---:|---:|
 | Windows x86-64 | 373.91 ms | 860.14 ms | 689.85 ms | 678.46 ms | 580.43 ms |
 | Ubuntu WSL2 x86-64 | 4.79 ms | 94.80 ms | 16.80 ms | 16.50 ms | 107.46 ms |
+
+## Phase 8 — PARTIAL
+
+The [Claude Code guide](../integrations/claude.md) documents the local-scope adapter, isolated release fixture and benchmark. The [configuration decision](../adr/0007-claude-code-adapter.md) records the observed host schema, checked publication and entry-only restore. Native CI evidence is pending. Phases 9–17 are NOT STARTED.

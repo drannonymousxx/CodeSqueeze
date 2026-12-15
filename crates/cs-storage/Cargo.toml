@@ -6,7 +6,7 @@ publish = false
 
 [dependencies]
 cs-parser = { path = "../cs-parser" }
-rusqlite = { version = "0.38", features = ["bundled", "hooks"] }
+rusqlite = { version = "0.41", features = ["bundled", "hooks"] }
 thiserror = "2"
 
 [dev-dependencies]

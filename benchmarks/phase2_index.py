@@ -80,7 +80,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary")
     parser.add_argument("--syntax", action="store_true")
-    parser.add_argument("--files", type=int, default=256, choices=range(101, 20001), metavar="101..20000")
+    parser.add_argument("--files", type=int, default=256, metavar="101..20000")
     parser.add_argument("--context", action="store_true")
     args = parser.parse_args()
+    if not 101 <= args.files <= 20000:
+        parser.error("--files must be between 101 and 20000")
     main(args.binary, args.syntax, args.files, args.context)

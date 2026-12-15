@@ -72,7 +72,7 @@ fn head(repo: &Repository) -> Result<(Option<String>, Option<git2::Oid>), Error>
     match repo.head() {
         Ok(reference) => {
             let name = if reference.is_branch() {
-                Some(reference.shorthand().ok_or(Error::Invalid)?.to_owned())
+                Some(reference.shorthand()?.to_owned())
             } else {
                 None
             };
@@ -81,7 +81,7 @@ fn head(repo: &Repository) -> Result<(Option<String>, Option<git2::Oid>), Error>
         Err(e) if e.code() == ErrorCode::UnbornBranch => {
             let reference = repo.find_reference("HEAD")?;
             let name = reference
-                .symbolic_target()
+                .symbolic_target()?
                 .and_then(|s| s.strip_prefix("refs/heads/"))
                 .ok_or(Error::Invalid)?;
             Ok((Some(name.to_owned()), None))
@@ -215,7 +215,9 @@ pub fn inspect(root: &Path, cancel: &AtomicBool) -> Result<Option<Snapshot>, Err
         if cancel.load(Ordering::Relaxed) {
             return Err(Error::Cancelled);
         }
-        if let Some(path) = entry.path().filter(|p| p.len() <= 4096) {
+        if let Ok(path) = entry.path()
+            && path.len() <= 4096
+        {
             changes.push(change(path, entry.status()));
         } else {
             partial_status = true;

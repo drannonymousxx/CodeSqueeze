@@ -90,7 +90,7 @@ fn compare(
             if !budget.consume()? {
                 return Ok(false);
             }
-            let Some(name) = entry.name() else {
+            let Ok(name) = entry.name() else {
                 return Ok(false);
             };
             if prefix.len() + name.len() > 4096 || matches!(name, "." | "..") || name.contains('/')

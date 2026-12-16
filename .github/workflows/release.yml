@@ -1,0 +1,223 @@
+name: Release candidate
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.gitattributes'
+      - '.github/workflows/release.yml'
+      - '.github/workflows/ci.yml'
+      - 'scripts/**'
+      - 'crates/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'deny.toml'
+      - 'LICENSE'
+  workflow_dispatch:
+    inputs:
+      draft:
+        description: Create a private draft for this existing version tag
+        type: boolean
+        default: false
+      attest:
+        description: Create GitHub artifact attestations (requires repository support)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - id: version
+        env:
+          DRAFT: ${{ inputs.draft }}
+          ATTEST: ${{ inputs.attest }}
+        run: |
+          set -euo pipefail
+          version=$(python scripts/release_package.py version)
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            python scripts/release_package.py tag "$GITHUB_REF_NAME"
+            git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+          elif [[ "$DRAFT" == true || "$ATTEST" == true ]]; then
+            echo 'A draft or attestation must be dispatched from an existing version tag.' >&2
+            exit 1
+          fi
+          if [[ "$DRAFT" == true && ! -s LICENSE ]]; then
+            echo 'A reviewed project LICENSE is required for distribution.' >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          python -B scripts/test_release_package.py
+
+  checks:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    needs: [version, checks]
+    strategy:
+      fail-fast: false
+      matrix: &platforms
+        include:
+          - os: windows-2025
+            target: x86_64-pc-windows-msvc
+            bin: contextsqueeze.exe
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+            bin: contextsqueeze
+          - os: macos-15
+            target: aarch64-apple-darwin
+            bin: contextsqueeze
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    env:
+      RUSTUP_TOOLCHAIN: '1.100.1'
+      TARGET: ${{ matrix.target }}
+      BINARY: ${{ matrix.bin }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          rustc -vV | grep -Fx "host: $TARGET"
+          cargo build --locked --release --target "$TARGET" -p cs-cli
+          python -B scripts/release_package.py build --target "$TARGET" --binary "target/$TARGET/release/$BINARY" --output release-part --commit "$GITHUB_SHA"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: release-part-${{ matrix.target }}
+          path: release-part/*
+          if-no-files-found: error
+          compression-level: 0
+
+  assemble:
+    needs: package
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: release-part-*
+          merge-multiple: true
+          path: release-assets
+      - run: |
+          python -B scripts/release_package.py assemble release-assets --commit "$GITHUB_SHA"
+          python -B scripts/release_package.py verify release-assets --commit "$GITHUB_SHA"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: release-candidate
+          path: release-assets/*
+          if-no-files-found: error
+          compression-level: 0
+
+  install:
+    needs: [version, assemble]
+    strategy:
+      fail-fast: false
+      matrix: *platforms
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      TARGET: ${{ matrix.target }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /Cargo.toml
+            /Cargo.lock
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: release-candidate
+          path: release-assets
+      - shell: bash
+        run: |
+          set -euo pipefail
+          python -B scripts/release_package.py verify release-assets --commit "$GITHUB_SHA"
+          python -B scripts/release_install_smoke.py release-assets --target "$TARGET" --version "$VERSION" --commit "$GITHUB_SHA"
+          if [[ "$TARGET" == aarch64-apple-darwin ]]; then
+            ruby -c release-assets/contextsqueeze.rb
+          fi
+
+  attest:
+    if: github.event_name == 'workflow_dispatch' && inputs.attest
+    needs: install
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: release-candidate
+          path: release-assets
+      - uses: actions/attest@c32b4b8b198b65d0bd9d63490e847ff7b53989d4 # v4.0.0
+        with:
+          subject-path: 'release-assets/*'
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for archive in release-assets/*.zip release-assets/*.tar.gz; do
+            gh attestation verify "$archive" --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yml"
+          done
+
+  draft:
+    if: >-
+      ${{ always() && github.event_name == 'workflow_dispatch' && inputs.draft &&
+      needs.version.result == 'success' && needs.install.result == 'success' &&
+      (needs.attest.result == 'success' || needs.attest.result == 'skipped') }}
+    needs: [version, install, attest]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: release-candidate
+          path: release-assets
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          python -B scripts/release_package.py verify release-assets --commit "$GITHUB_SHA" --require-license
+          options=()
+          if [[ "$TAG" == *-* ]]; then options+=(--prerelease); fi
+          gh release create "$TAG" release-assets/* --draft --verify-tag --title "ContextSqueeze $TAG" --notes-file CHANGELOG.md "${options[@]}"

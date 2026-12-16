@@ -2,6 +2,8 @@
 
 ContextSqueeze is a local context intelligence layer for AI coding agents. It aims to give agents enough evidence to complete a task correctly while using less context.
 
+See [installation and release verification](docs/install.md) for the supported artifacts, per-user install, upgrades and removal.
+
 ## Development
 
 The CLI builds a local SQLite full-text index for a directory. Building from source requires stable Rust and a platform C compiler for bundled SQLite.

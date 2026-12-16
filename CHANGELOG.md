@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added native release archives, SHA-256 verification, dependency inventories, and per-user installers for Windows, Ubuntu and Apple Silicon macOS.
+
 - Preserved matching declaration lines when a tight context budget could fit the declaration but deferred its full body.
 - Kept mixed-case matches visible in long Unicode lines, and added checks for redirected index paths, adapter write conflicts, and incomplete benchmark exports.
 - Updated the bundled SQLite and Git libraries after the dependency audit and added a locked advisory and license check in CI.

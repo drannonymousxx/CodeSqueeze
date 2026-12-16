@@ -6,7 +6,7 @@
 - [x] Installation, troubleshooting, cleanup, and agent quick starts.
 - [x] Contribution guide, security disclosure policy, issue forms, and starter tasks.
 - [x] Public-facing benchmark methodology and reproducible commands.
-- [ ] Documentation and community template checks recorded.
+- [x] Documentation and community template checks passed.
 - [ ] Fresh-user procedure passed against the private candidate on supported targets.
 - [ ] Native CI and the Phase 15 release candidate passed.
 
@@ -33,11 +33,18 @@ After approval, review compatibility and notices against the locked dependencies
 
 ## Fresh-user acceptance
 
-Start with the [README](../../README.md) and only the access an authorized candidate tester needs. Follow [installation](../install.md) through selecting the target, verifying the archive and installer against `SHA256SUMS`, and installing the packaged executable. Use a fresh profile, a disposable checkout and a system PATH. Run `--version`, `paths` and `doctor` from that checkout. Follow the [delivery demo](../quickstart.md) and verify the stated search paths, definition, and source byte range.
+Start with the [README](../../README.md) and only the access an authorized candidate tester needs. Use a fresh OS user profile or disposable VM and a copy of the sample project. Follow [installation](../install.md) through selecting the target, verifying the archive and installer against `SHA256SUMS`, and installing the packaged executable. Run `--version`, `paths` and `doctor` from the sample directory. Follow the [delivery demo](../quickstart.md) and verify the stated search paths, definition, and source byte range.
 
 Follow one or more agent guides from that checkout. Run detect, dry-run, setup and doctor. Confirm the registered command launches the installed binary, discovers the tools and returns the demo source over MCP. Then locate the troubleshooting section and follow the guide for removing the registration and executable. Confirm the index and handoff policy described in the removal instructions. Restore a managed registration only if you intend to undo its most recent change.
 
 The native installation fixture exercises the CLI and the installed MCP server from the registered launch descriptors. It uses synthetic hosts and no model credentials. A collaborator can additionally run the host-side check described in each guide. The candidate path requires repository access. Anonymous download and independent usability review are separate from the clean-profile test.
+
+To repeat the automated checks from a source checkout, use Python 3.12 and replace `CANDIDATE_DIR`, `TARGET`, and `SOURCE_SHA` with the unpacked bundle path, [platform target](../install.md), and full commit SHA from the candidate run:
+
+```sh
+python -B scripts/release_package.py verify "CANDIDATE_DIR" --commit SOURCE_SHA
+python -B scripts/release_install_smoke.py "CANDIDATE_DIR" --target TARGET --version 0.1.0 --commit SOURCE_SHA
+```
 
 ## Canonical resources
 

@@ -112,7 +112,8 @@ def exercise(folder, target, version, commit, previous=None, scratch=None):
             assert client.receive()["error"]["code"] == -32700
         demo_index(binary, root, env)
         config = config_path(home, env)
-        config.parent.mkdir(parents=True)
+        assert not config.exists()
+        config.parent.mkdir(parents=True, exist_ok=True)
         config.write_text("schema_version=1\n", encoding="utf-8")
         installed = digest(binary)
         install(folder, archive, "0" * 64, pin, env, replace=True, success=False)

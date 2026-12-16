@@ -391,3 +391,7 @@ The maintainer approved post-launch work. The first review found three maintaine
 The implementation at `a10f3db1b5812c682bf835dff25db57662113bb0` passed the locked WSL workspace checks and tests, all 308 pinned benchmark trials, and five Linux release smoke tests. Native checks and dependency review passed. The candidate built and passed fresh install and adapter fixture checks on Windows x64, Ubuntu x64 and macOS Arm64. [Native CI](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49889388077) · [Candidate workflow](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49889388059)
 
 The v0.1.0 tag and published artifacts were preserved. The production website checkout remains at `244670a`. Phase 17 remains deferred pending evidence of traction and separate maintainer approval.
+
+## v0.1.1 patch release — IN PROGRESS
+
+The v0.1.1 candidate contains the accepted Phase 16 changes. Package version metadata, install examples, security coverage, and user-facing notes are being updated. The v0.1.0 release remains published at its original tag. The patch release will not be tagged or published until native checks, dependency review, package assembly, and installed-binary acceptance succeed on all three targets. Phase 17 remains deferred.

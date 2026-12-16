@@ -2,7 +2,7 @@
 
 ## Get the archive
 
-Get the archive for your target, its installer, and `SHA256SUMS` from the same [GitHub release](https://github.com/drannonymousxx/CodeSqueeze/releases/tag/v0.1.0).
+Get the archive for your target, its installer, and `SHA256SUMS` from the same [GitHub release](https://github.com/drannonymousxx/CodeSqueeze/releases/latest). The examples below use v0.1.1.
 
 | Platform tested by the release workflow | Target | Archive | Default program location |
 |---|---|---|---|
@@ -14,7 +14,7 @@ The Linux release requires glibc 2.39 and the usual libgcc runtime. Verification
 
 ## Verify and install
 
-Compute the SHA-256 digests of the archive and installer and compare each against the exact filename in `SHA256SUMS` before running the installer. Stop if either differs. A checksum establishes integrity against a trusted manifest. The release artifacts and provenance are unsigned.
+Compute the SHA-256 digests of the archive and installer and compare each against the exact filename in `SHA256SUMS` before running the installer. Stop if either differs. A checksum establishes integrity against a trusted manifest. The bundled provenance records are unsigned. For releases with GitHub attestations, verify an archive with `gh attestation verify ARCHIVE --repo drannonymousxx/CodeSqueeze --signer-workflow drannonymousxx/CodeSqueeze/.github/workflows/release.yml`.
 
 On Windows the default installer works with the built-in Windows PowerShell from an ordinary user account.
 
@@ -22,9 +22,9 @@ Run the installation commands from the directory containing the downloaded archi
 
 ```powershell
 Get-FileHash -Algorithm SHA256 -LiteralPath .\install.ps1
-Get-FileHash -Algorithm SHA256 -LiteralPath .\contextsqueeze-0.1.0-x86_64-pc-windows-msvc.zip
+Get-FileHash -Algorithm SHA256 -LiteralPath .\contextsqueeze-0.1.1-x86_64-pc-windows-msvc.zip
 # Compare both hashes against SHA256SUMS first.
-.\install.ps1 -Archive .\contextsqueeze-0.1.0-x86_64-pc-windows-msvc.zip -Sha256 '<archive-sha256>'
+.\install.ps1 -Archive .\contextsqueeze-0.1.1-x86_64-pc-windows-msvc.zip -Sha256 '<archive-sha256>'
 $cs = Join-Path $env:LOCALAPPDATA 'Programs\ContextSqueeze\bin\contextsqueeze.exe'
 $env:PATH = "$(Split-Path -Parent $cs);$env:PATH"
 contextsqueeze --version
@@ -37,9 +37,9 @@ If your policy restricts scripts, open the verified ZIP in Windows Explorer and 
 On Ubuntu replace the archive name with the macOS filename when installing on Apple Silicon. Use `shasum -a 256` on macOS in place of `sha256sum`.
 
 ```sh
-sha256sum install.sh contextsqueeze-0.1.0-x86_64-unknown-linux-gnu.tar.gz
+sha256sum install.sh contextsqueeze-0.1.1-x86_64-unknown-linux-gnu.tar.gz
 # Compare both hashes against SHA256SUMS first.
-sh install.sh contextsqueeze-0.1.0-x86_64-unknown-linux-gnu.tar.gz '<archive-sha256>'
+sh install.sh contextsqueeze-0.1.1-x86_64-unknown-linux-gnu.tar.gz '<archive-sha256>'
 export PATH="$HOME/.local/bin:$PATH"
 contextsqueeze --version
 contextsqueeze paths

@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
+
+See the [v0.1.1 release notes](docs/releases/v0.1.1.md) for upgrade instructions.
 
 - Showed the supported context byte budgets and default in CLI help.
 - Added a standalone version check to the offline benchmark runner.

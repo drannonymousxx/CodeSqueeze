@@ -163,7 +163,7 @@ checksum = "a31eee39dddec8330830986fcd7625edb5a24ec90ea038215273bbc3adb08ac6"
 
 [[package]]
 name = "cs-adapter-api"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cap-fs-ext",
  "cap-std",
@@ -178,7 +178,7 @@ dependencies = [
 
 [[package]]
 name = "cs-adapter-claude"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cap-std",
  "cs-adapter-api",
@@ -190,7 +190,7 @@ dependencies = [
 
 [[package]]
 name = "cs-adapter-codex"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "blake3",
  "cap-std",
@@ -202,7 +202,7 @@ dependencies = [
 
 [[package]]
 name = "cs-adapter-gemini"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "blake3",
  "cap-std",
@@ -215,7 +215,7 @@ dependencies = [
 
 [[package]]
 name = "cs-benchmark"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "blake3",
  "cs-compress",
@@ -229,7 +229,7 @@ dependencies = [
 
 [[package]]
 name = "cs-cli"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cs-adapter-api",
  "cs-adapter-claude",
@@ -241,7 +241,7 @@ dependencies = [
 
 [[package]]
 name = "cs-compress"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -250,14 +250,14 @@ dependencies = [
 
 [[package]]
 name = "cs-config"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "toml",
 ]
 
 [[package]]
 name = "cs-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "blake3",
  "cs-config",
@@ -276,7 +276,7 @@ dependencies = [
 
 [[package]]
 name = "cs-git"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "git2",
  "tempfile",
@@ -285,11 +285,11 @@ dependencies = [
 
 [[package]]
 name = "cs-graph"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "cs-index"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "blake3",
  "cap-fs-ext",
@@ -300,7 +300,7 @@ dependencies = [
 
 [[package]]
 name = "cs-mcp"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cs-core",
  "cs-session",
@@ -309,14 +309,14 @@ dependencies = [
 
 [[package]]
 name = "cs-parser"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "tree-sitter",
 ]
 
 [[package]]
 name = "cs-parser-python"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cs-parser",
  "tree-sitter-python",
@@ -324,7 +324,7 @@ dependencies = [
 
 [[package]]
 name = "cs-parser-rust"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cs-parser",
  "tree-sitter-rust",
@@ -332,7 +332,7 @@ dependencies = [
 
 [[package]]
 name = "cs-parser-ts"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cs-parser",
  "tree-sitter-javascript",
@@ -341,14 +341,14 @@ dependencies = [
 
 [[package]]
 name = "cs-session"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "cs-storage"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cs-parser",
  "rusqlite",

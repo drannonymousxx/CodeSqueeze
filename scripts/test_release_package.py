@@ -2,7 +2,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from release_package import TARGETS, archive_binary, checked_version, digest, names, validate_tag, write_archive
+from release_package import (
+    TARGETS, archive_binary, checked_version, digest, homebrew_formula, names,
+    validate_bom, validate_tag, write_archive,
+)
 
 
 class ReleaseTests(unittest.TestCase):
@@ -27,6 +30,29 @@ class ReleaseTests(unittest.TestCase):
                 bad = root / f"invalid-{name}"
                 write_archive(bad, {**items, "unexpected.txt": b"fixture"})
                 self.assertRaises(ValueError, archive_binary, bad, target)
+
+    def test_release_metadata_binds_version_graph_and_archive(self):
+        components = [{"name": name, "bom-ref": name} for name in ("git2", "rusqlite", "libsqlite3-sys")]
+        bom = {"bomFormat": "CycloneDX", "specVersion": "1.6",
+               "metadata": {"component": {"name": "contextsqueeze", "version": "0.1.0", "bom-ref": "cli"}},
+               "components": components,
+               "dependencies": [{"ref": name, "dependsOn": []}
+                                for name in ("cli", "git2", "rusqlite", "libsqlite3-sys")]}
+        validate_bom(bom, "0.1.0")
+        self.assertRaises(ValueError, validate_bom, bom, "0.2.0")
+        bom["dependencies"][0]["dependsOn"] = ["missing"]
+        self.assertRaises(ValueError, validate_bom, bom, "0.1.0")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            filename = names("0.1.0", "aarch64-apple-darwin")[0]
+            archive = root / filename
+            archive.write_bytes(b"installer fixture")
+            formula = homebrew_formula(root, "0.1.0").decode()
+            self.assertIn(filename, formula)
+            self.assertIn(digest(archive), formula)
+            self.assertIn("depends_on arch: :arm64", formula)
+            archive.write_bytes(b"another installer fixture")
+            self.assertNotEqual(formula.encode(), homebrew_formula(root, "0.1.0"))
 
 
 if __name__ == "__main__":

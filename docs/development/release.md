@@ -4,7 +4,7 @@ Phase 14 uses the version in `[workspace.package]` as the release version and th
 
 ## Dry run
 
-Push a release-related change to `main`, or dispatch **Release candidate** with both optional inputs off. The workflow runs the locked workspace gates and dependency review, then builds on Windows x64, Ubuntu x64 and macOS Arm64. It verifies the host target against the release target. Assembly requires the complete matrix. Download the `release-candidate` workflow artifact after all three installation jobs finish.
+Push a release-related change to `main`, or dispatch **Release candidate** with both optional inputs off. The workflow runs the locked workspace gates and dependency review alongside builds on Windows x64, Ubuntu x64 and macOS Arm64. It verifies the host target against the release target. Assembly requires both the completed build matrix and successful validation. Download the `release-candidate` workflow artifact after all three installation jobs finish.
 
 Installation jobs use a fresh runner, download the assembled artifact and check out only the release harness and manifests. Their product processes run in disposable profiles and checkout directories with a system-only PATH. The fixture covers install, version, paths, doctor, search, ranked context, MCP initialization and malformed input recovery. It registers Codex, Claude Code and Gemini CLI fixtures against the installed path. A deliberately incorrect digest leaves the existing executable and data intact. The lifecycle replaces the current candidate, verifies the existing session, removes the integration and binary, and reinstalls against retained data. There is no earlier published release for a cross-version installation claim.
 

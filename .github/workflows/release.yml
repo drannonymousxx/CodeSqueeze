@@ -68,7 +68,7 @@ jobs:
     uses: ./.github/workflows/ci.yml
 
   package:
-    needs: [version, checks]
+    needs: version
     strategy:
       fail-fast: false
       matrix: &platforms
@@ -110,7 +110,7 @@ jobs:
           compression-level: 0
 
   assemble:
-    needs: package
+    needs: [package, checks]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -218,6 +218,8 @@ jobs:
         run: |
           set -euo pipefail
           python -B scripts/release_package.py verify release-assets --commit "$GITHUB_SHA" --require-license
+          tagged_commit=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)
+          [[ "$tagged_commit" == "$GITHUB_SHA" ]]
           options=()
           if [[ "$TAG" == *-* ]]; then options+=(--prerelease); fi
           gh release create "$TAG" release-assets/* --draft --verify-tag --title "ContextSqueeze $TAG" --notes-file CHANGELOG.md "${options[@]}"

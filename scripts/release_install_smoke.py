@@ -7,7 +7,7 @@ import subprocess
 import tempfile
 import time
 
-from mcp_smoke import Client, TOOLS, cli, only_index, payload
+from mcp_smoke import Client, TOOLS, cli, exercise as mcp_regression, only_index, payload
 from release_package import TARGETS, digest, names, verify_payload
 from session_smoke import SOURCE, SOURCE_PATH, config_path, handoff, reference, setup
 
@@ -100,6 +100,9 @@ def exercise(folder, target, version, commit, previous=None, scratch=None):
         for host in registrations:
             assert "integration=healthy" in cli(binary, root, env, "doctor", host)
             assert cli(binary, root, env, "uninstall", host)
+        regression = home / "MCP regression fixture"
+        regression.mkdir()
+        mcp_regression(binary, regression)
         binary.unlink()
         assert db.is_file() and config.read_text() == "schema_version=1\n"
         install(folder, archive, sha, pin, env)

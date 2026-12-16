@@ -23,7 +23,7 @@ TOOLS = {"context", "search", "symbol", "project", "session_save", "session_resu
 class Client:
     def __init__(self, binary, root, env):
         self.process = subprocess.Popen(
-            [binary, "mcp", "--root", root], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            [binary, "mcp", "--root", root], executable=binary, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, cwd=root, env=env,
         )
         self.lines = queue.Queue()
@@ -116,7 +116,7 @@ def fixture_env(base):
 
 def cli(binary, root, env, *args):
     return subprocess.run(
-        [binary, *args], cwd=root, env=env, capture_output=True, encoding="utf-8",
+        [binary, *args], executable=binary, cwd=root, env=env, capture_output=True, encoding="utf-8",
         errors="strict", check=True, timeout=40,
     ).stdout
 
@@ -271,7 +271,7 @@ def exercise(binary, base):
         assert c.request("ping")["result"] == {}
 
     process = subprocess.Popen(
-        [binary, "mcp", "--root", root], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        [binary, "mcp", "--root", root], executable=binary, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
         stderr=subprocess.PIPE, env=env,
     )
     try:

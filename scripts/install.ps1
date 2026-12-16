@@ -35,10 +35,20 @@ try {
     $snapshot = Join-Path $stageDirectory 'download.zip'
     $candidate = Join-Path $stageDirectory 'candidate.exe'
     [IO.File]::Copy($source.FullName, $snapshot, $false)
-    if ((Get-FileHash -LiteralPath $snapshot -Algorithm SHA256).Hash -ne $Sha256) {
+    $inputStream = [IO.File]::OpenRead($snapshot)
+    $hasher = [Security.Cryptography.SHA256]::Create()
+    try {
+        $digest = [BitConverter]::ToString($hasher.ComputeHash($inputStream)).Replace('-', '')
+    } finally {
+        $hasher.Dispose()
+        $inputStream.Dispose()
+    }
+    if ($digest -ne $Sha256) {
         throw 'Archive checksum mismatch.'
     }
-    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    if (-not ('System.IO.Compression.ZipFile' -as [type])) {
+        [Reflection.Assembly]::Load('System.IO.Compression.FileSystem, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089') | Out-Null
+    }
     $zip = [IO.Compression.ZipFile]::OpenRead($snapshot)
     try {
         $names = @($zip.Entries | ForEach-Object FullName)
@@ -70,7 +80,7 @@ try {
                 $code = $_.Exception.InnerException.HResult -band 0xffff
                 if ($code -notin @(32, 33)) { throw }
                 if ($attempt -eq 20) { throw 'The executable is in use. Close ContextSqueeze clients and try again.' }
-                Start-Sleep -Milliseconds 250
+                [Threading.Thread]::Sleep(250)
             }
         }
     } else {

@@ -1,15 +1,15 @@
 # Claude Code adapter
 
-Run these commands from the project where you use Claude Code. The adapter targets its local MCP scope, which belongs to the current user and project.
+With [ContextSqueeze installed](../install.md) and Claude Code on PATH, run these commands from your project. The adapter targets Claude's local MCP scope for the current user and project.
 
 ```sh
 contextsqueeze detect claude
 contextsqueeze setup claude --dry-run
 contextsqueeze setup claude
 contextsqueeze doctor claude
-contextsqueeze uninstall claude
-contextsqueeze restore claude
 ```
+
+Look for `integration=healthy`. Run `claude mcp get contextsqueeze` from the same project and check that Claude reports a connection. Open a fresh Claude Code session and try the [sample tool request](../quickstart.md#ask-an-agent-for-the-same-evidence).
 
 Pass `--root DIRECTORY` to any of these commands to select another checkout. A normal Git checkout uses the repository root as the Claude project key. The MCP argument still points to the exact directory you selected. For a non-Git project, start Claude in that same directory. The adapter rejects `.git` file layouts such as linked worktrees and submodules because their Claude scope keys have not been verified. Use an absolute `CLAUDE_CONFIG_DIR` to select an isolated profile.
 
@@ -18,6 +18,8 @@ Setup installs one `contextsqueeze` entry that runs the existing executable with
 Dry-run reads config and prints the intended change. Setup probes ContextSqueeze initialization, tool discovery and the `project` response before replacing the file. Repeating setup with identical settings leaves config and backup bytes unchanged. Doctor checks the recorded command, root and ownership. It probes ContextSqueeze directly, without starting Claude or applying host policies. To verify the effective registration in Claude itself, run `claude mcp get contextsqueeze` from the project. If doctor flags a moved executable or invalid root, rerun setup from the current installation with the correct root. If it reports a user-owned or edited entry, review it in Claude before retrying.
 
 ## Backups, uninstall and restore
+
+Use `contextsqueeze uninstall claude` to remove the registration or `contextsqueeze restore claude` to undo the latest eligible change. Run them from the same project.
 
 One private `contextsqueeze-claude-backup.json` file stores the previous `.claude.json` snapshot and ownership information for up to 128 projects. The adapter reads config up to one MiB. Treat the backup as sensitive because the prior file may contain private account details. A cooperating writer lock and checked atomic publication protect against races. If a race lands during publication, a recovery file preserves the displaced contents and stops further mutations.
 

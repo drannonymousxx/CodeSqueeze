@@ -2,6 +2,7 @@
 import argparse
 import os
 from pathlib import Path
+import shutil
 import statistics
 import subprocess
 import tempfile
@@ -9,7 +10,10 @@ import time
 
 from mcp_smoke import Client, TOOLS, cli, exercise as mcp_regression, only_index, payload
 from release_package import TARGETS, digest, names, verify_payload
-from session_smoke import SOURCE, SOURCE_PATH, config_path, handoff, reference, setup
+from session_smoke import SOURCE, SOURCE_PATH, config_path, connected, handoff, reference, setup
+
+DEMO = Path(__file__).resolve().parents[1] / "examples/delivery"
+DEMO_QUERY = "quote_delivery_fee"
 
 
 def profile(home):
@@ -45,6 +49,30 @@ def install(folder, archive, sha, pin, env, replace=False, success=True):
     assert (result.returncode == 0) == success, (result.stdout, result.stderr)
 
 
+def demo_index(binary, root, env):
+    for name in ("delivery.py", "receipt.py"):
+        shutil.copyfile(DEMO / name, root / name)
+    assert cli(binary, root, env, "index")
+    assert cli(binary, root, env, "search", DEMO_QUERY).splitlines() == [
+        '"delivery.py"', '"receipt.py"',
+    ]
+    assert DEMO_QUERY in cli(binary, root, env, "inspect", "delivery.py")
+    result = cli(binary, root, env, "context", DEMO_QUERY, "--budget", "512")
+    assert 'evidence "delivery.py"' in result and "500 + 80 * distance_km" in result
+
+
+def demo_tool(registrations, host, root, env):
+    with connected(registrations, host, env, root) as client:
+        client.initialize()
+        assert {tool["name"] for tool in client.request("tools/list")["result"]["tools"]} == TOOLS
+        result = payload(client.call("context", {"query": DEMO_QUERY, "budget": 512}))
+        assert 0 < result["source_bytes"] <= 512
+        entry = next(item for item in result["evidence"] if item["path"] == "delivery.py")
+        source = (root / entry["path"]).read_bytes()
+        assert source[entry["start_byte"]:entry["end_byte"]].decode("utf-8") == entry["text"]
+        assert "500 + 80 * distance_km" in entry["text"]
+
+
 def exercise(folder, target, version, commit, previous=None, scratch=None):
     verify_payload(folder, version, target, commit)
     name = names(version, target)[0]
@@ -61,10 +89,8 @@ def exercise(folder, target, version, commit, previous=None, scratch=None):
         initial = previous.resolve(strict=True) if previous else archive
         install(folder, initial, digest(initial), pin, env)
         binary = pin / TARGETS[target][1]
-        assert binary.is_file()
-        config = config_path(home, env)
-        config.parent.mkdir(parents=True)
-        config.write_text("schema_version=1\n", encoding="utf-8")
+        env["PATH"] = str(pin) + os.pathsep + env["PATH"]
+        assert Path(shutil.which(binary.name, path=env["PATH"])).samefile(binary)
         for command in ("--version", "paths", "doctor"):
             timings = []
             for _ in range(5):
@@ -84,6 +110,10 @@ def exercise(folder, target, version, commit, previous=None, scratch=None):
             payload(client.call("session_save", {"id": "upgrade", "note": "fixture", "references": [original_ref]}))
             client.raw(b"{\n")
             assert client.receive()["error"]["code"] == -32700
+        demo_index(binary, root, env)
+        config = config_path(home, env)
+        config.parent.mkdir(parents=True)
+        config.write_text("schema_version=1\n", encoding="utf-8")
         installed = digest(binary)
         install(folder, archive, "0" * 64, pin, env, replace=True, success=False)
         assert digest(binary) == installed
@@ -109,7 +139,11 @@ def exercise(folder, target, version, commit, previous=None, scratch=None):
             assert handoff(client, "upgrade")["sources"][0]["text"] == SOURCE
         for host in registrations:
             assert "integration=healthy" in cli(binary, root, env, "doctor", host)
-            assert cli(binary, root, env, "uninstall", host)
+            demo_tool(registrations, host, root, env)
+            assert "removed the managed entry" in cli(binary, root, env, "uninstall", host)
+            assert cli(binary, root, env, "restore", host)
+            assert "integration=healthy" in cli(binary, root, env, "doctor", host)
+            assert "removed the managed entry" in cli(binary, root, env, "uninstall", host)
         regression = home / "MCP regression fixture"
         regression.mkdir()
         mcp_regression(binary, regression)
@@ -119,7 +153,7 @@ def exercise(folder, target, version, commit, previous=None, scratch=None):
         assert cli(binary, root, env, "search", "compute_delivery")
         binary.unlink()
         assert not list(pin.iterdir())
-    print(f"{target}: verified archive, isolated installation, MCP and adapters, rollback, replacement and reinstall")
+    print(f"{target}: verified archive, delivery demo, installed MCP and adapters, rollback, replacement and reinstall")
 
 
 if __name__ == "__main__":

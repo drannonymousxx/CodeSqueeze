@@ -1,15 +1,15 @@
 # Gemini CLI adapter
 
-Run these commands from the checkout you want ContextSqueeze to serve.
+With [ContextSqueeze installed](../install.md) and Gemini CLI on PATH, run these commands from the checkout you want ContextSqueeze to serve.
 
 ```sh
 contextsqueeze detect gemini
 contextsqueeze setup gemini --dry-run
 contextsqueeze setup gemini
 contextsqueeze doctor gemini
-contextsqueeze uninstall gemini
-contextsqueeze restore gemini
 ```
+
+Look for `integration=healthy`. Run `gemini mcp list` in the trusted checkout and check that `contextsqueeze` is connected. Start a fresh Gemini session and try the [sample tool request](../quickstart.md#ask-an-agent-for-the-same-evidence).
 
 Setup requires Gemini CLI on PATH. Pass `--root DIRECTORY` to setup to select another checkout. Dry-run shows the intended change. Setup verifies MCP initialization, tool discovery and the `project` response before writing. Running setup with the same executable and checkout leaves both the settings file and backup unchanged.
 
@@ -18,6 +18,8 @@ The adapter writes one `mcpServers.contextsqueeze` entry to the Gemini user sett
 Doctor checks ownership, executable and checkout paths, the user settings MCP allow and exclude lists, and MCP connectivity. It runs the ContextSqueeze binary directly. To verify the effective host connection, run `gemini mcp list` in the intended trusted workspace. Gemini may check other configured servers too. If a workspace override, organization policy or trust decision blocks the entry, resolve that in Gemini. [Gemini MCP status and troubleshooting](https://geminicli.com/docs/tools/mcp-server/#troubleshooting-and-diagnostics)
 
 ## Backups and rollback
+
+Use `contextsqueeze uninstall gemini` to remove the registration or `contextsqueeze restore gemini` to undo the latest eligible change.
 
 Setup and uninstall write one bounded private `contextsqueeze-gemini-backup.json` beside the settings. It includes the preceding settings, which may contain secrets, and the entry values needed to check ownership. Keep it private and out of source control. Entries created outside ContextSqueeze or edited after setup are left alone.
 

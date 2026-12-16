@@ -353,3 +353,9 @@ The [native release dry run](https://github.com/drannonymousxx/CodeSqueeze/actio
 The unchanged offline corpus passed 308 trials each on Windows and Ubuntu WSL2 with the same evidence and byte counts as Phase 13. The [installation guide](../install.md) and [release evidence](release.md) record checksums, sizes, timings, upgrade and rollback, including the tested Windows transition from an earlier build.
 
 The clean-machine gate passed for the private candidate. The provenance record is digest-bound and unsigned. GitHub attestations, OS signing/notarization, a public release, and package-manager publication remain unverified or pending. A reviewed project license and an explicit publication decision are required before distribution outside the private workflow. Phase 15 is ready to begin separately.
+
+## Phase 15 — PARTIAL
+
+Phase 15 started from `fcd39ff`. The final [Phase 14 documentation CI](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49734922690) passed. The README now leads into the [installation guide](../install.md), [delivery demo](../quickstart.md), and [agent guides](../README.md). The [launch checklist](launch.md) tracks fresh-user acceptance, community files, [benchmark methodology](../benchmarks/README.md), and the public distribution decisions.
+
+The project remains private pending an approved license and public release authorization. Native validation of the expanded onboarding fixture is pending. The product repository and release workflow are independent of the future website. Phase 16 and Phase 17 remain unstarted.

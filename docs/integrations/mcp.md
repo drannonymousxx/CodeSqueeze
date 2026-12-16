@@ -2,12 +2,14 @@
 
 Run `contextsqueeze mcp` from the checkout or pass `--root DIRECTORY` at launch. The working directory is used when the option is omitted. Use the same platform application data directory as the CLI.
 
+For a first indexed project and expected tool output, follow the [delivery demo](../quickstart.md). The [agent guides](../README.md) cover setup and host-side verification for Codex, Claude Code, and Gemini CLI.
+
 A generic stdio launch descriptor for a local MCP client is shown below. Adapt the field names to your client and use your installed executable and checkout paths. The Phase 6 release client tests wire compatibility. Host-specific setup and validation are separate phases.
 
 ```json
 {
   "command": "contextsqueeze",
-  "args": ["mcp", "--root", "C:/work/my-project"]
+  "args": ["mcp", "--root", "/path/to/checkout"]
 }
 ```
 

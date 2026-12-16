@@ -1,6 +1,8 @@
 # Install ContextSqueeze
 
-The release workflow produces a versioned binary and notices archive for each target. The current private repository uses GitHub Actions release-candidate artifacts for validation. Public release assets and package channels require a reviewed project license and an explicit publication decision.
+## Get the archive
+
+[GitHub Releases](https://github.com/drannonymousxx/CodeSqueeze/releases) is the release download page. Public downloads are pending. Repository collaborators can go to [Release candidate runs](https://github.com/drannonymousxx/CodeSqueeze/actions/workflows/release.yml), open a successful run, and download and unpack its `release-candidate` artifact. Get the archive for your target, the matching installer, and `SHA256SUMS` from that same bundle. The [release evidence](development/release.md#native-candidate-evidence) identifies the validated `0.1.0` candidate.
 
 | Platform tested by the release workflow | Target | Archive | Default program location |
 |---|---|---|---|
@@ -12,7 +14,7 @@ The Linux release requires glibc 2.39 and the usual libgcc runtime. Verification
 
 ## Verify and install
 
-Download the exact platform archive, the installer for your platform and `SHA256SUMS` from the same reviewed GitHub release or workflow run. Use the digest beside the exact filename. Verify the installer before running it. SHA-256 verifies file integrity against a trusted manifest. The private candidate carries no signed authenticity guarantee.
+Compute the SHA-256 digests of the archive and installer and compare each against the exact filename in `SHA256SUMS` before running the installer. Stop if either differs. A checksum establishes integrity against a trusted manifest. The private candidate is unsigned.
 
 On Windows the default installer works with the built-in Windows PowerShell from an ordinary user account.
 
@@ -22,12 +24,13 @@ Get-FileHash -Algorithm SHA256 -LiteralPath .\contextsqueeze-0.1.0-x86_64-pc-win
 # Compare both hashes against SHA256SUMS first.
 .\install.ps1 -Archive .\contextsqueeze-0.1.0-x86_64-pc-windows-msvc.zip -Sha256 '<archive-sha256>'
 $cs = Join-Path $env:LOCALAPPDATA 'Programs\ContextSqueeze\bin\contextsqueeze.exe'
-& $cs --version
-& $cs paths
-& $cs doctor
+$env:PATH = "$(Split-Path -Parent $cs);$env:PATH"
+contextsqueeze --version
+contextsqueeze paths
+contextsqueeze doctor
 ```
 
-If your policy restricts scripts, use the verified ZIP and Windows Explorer to extract the executable into the same program directory. Follow the policy set by your administrator. Windows Authenticode signing remains unavailable for the candidate. If the Windows loader reports a missing `VCRUNTIME140.dll`, install Microsoft's supported x64 Visual C++ v14 runtime. [Microsoft runtime downloads](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)
+If your policy restricts scripts, open the verified ZIP in Windows Explorer and extract it to a new directory, then place `contextsqueeze.exe` in the program directory shown above. For a persistent PATH entry, add that program directory to your user PATH and open a new terminal. Windows Authenticode signing remains unavailable for the candidate. If the Windows loader reports a missing `VCRUNTIME140.dll`, install Microsoft's supported x64 Visual C++ v14 runtime. [Microsoft runtime downloads](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)
 
 On Ubuntu replace the archive name with the macOS filename when installing on Apple Silicon. Use `shasum -a 256` on macOS in place of `sha256sum`.
 
@@ -35,12 +38,15 @@ On Ubuntu replace the archive name with the macOS filename when installing on Ap
 sha256sum install.sh contextsqueeze-0.1.0-x86_64-unknown-linux-gnu.tar.gz
 # Compare both hashes against SHA256SUMS first.
 sh install.sh contextsqueeze-0.1.0-x86_64-unknown-linux-gnu.tar.gz '<archive-sha256>'
-"$HOME/.local/bin/contextsqueeze" --version
-"$HOME/.local/bin/contextsqueeze" paths
-"$HOME/.local/bin/contextsqueeze" doctor
+export PATH="$HOME/.local/bin:$PATH"
+contextsqueeze --version
+contextsqueeze paths
+contextsqueeze doctor
 ```
 
-The macOS binary has no Developer ID signature or notarization. Machine security policy can prevent execution of a downloaded candidate. The installers reread the checksum of a staged archive, install only the executable, and leave PATH configuration to the user. The archive carries third-party notices and the project license when one is present. Retain those files with any authorized redistribution. Installation and core operation use the OS tools and packaged binary and require no language toolchain.
+To install directly from a verified tarball, extract it into a new directory and copy its `contextsqueeze` executable to `~/.local/bin`. Keep the executable permission. Add the export above to your shell startup file if you want it on PATH in future terminals. The macOS binary has no Developer ID signature or notarization. Machine security policy can prevent execution of a downloaded candidate.
+
+The installers recheck the staged archive and install only the executable. The archive carries third-party notices and includes the project license when present. Installation and core operation require no language toolchain. Once the commands above work, run the [delivery demo](quickstart.md).
 
 ## Upgrade, rollback and remove
 

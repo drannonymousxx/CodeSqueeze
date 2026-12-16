@@ -1,15 +1,15 @@
 # Codex adapter
 
-Run these commands from the checkout you want Codex to use. Pass an explicit root when running from another directory. Restart Codex after a configuration change so it reloads the server entry.
+With [ContextSqueeze installed](../install.md) and Codex on PATH, run these commands from the checkout you want Codex to use.
 
 ```sh
 contextsqueeze detect codex
-contextsqueeze setup codex --root "/path/to/checkout" --dry-run
-contextsqueeze setup codex --root "/path/to/checkout"
+contextsqueeze setup codex --dry-run
+contextsqueeze setup codex
 contextsqueeze doctor codex
-contextsqueeze uninstall codex
-contextsqueeze restore codex
 ```
+
+Look for `integration=healthy`. Run `codex mcp list` to check that the host sees the `contextsqueeze` registration. Restart Codex, then use the [sample tool request](../quickstart.md#ask-an-agent-for-the-same-evidence) to verify retrieval. [Codex MCP documentation](https://developers.openai.com/resources/docs-mcp)
 
 `setup` defaults to Codex and the current checkout. Detection reports whether a Codex launcher is on PATH, the selected home and the integration status. Dry-run prints the proposed action without creating files. Setup verifies MCP initialization, tool discovery and a read-only project call before applying changes. Running setup again with the same installation and root preserves the existing config and backup. To move the checkout or replace a stale executable, run setup again with the current executable and new root.
 
@@ -18,6 +18,8 @@ The adapter uses the user-level `config.toml` in an absolute `CODEX_HOME`, or `~
 Doctor makes no configuration changes. A healthy result means the owned executable matches the current installation, the root is valid, and the configured launch answered an MCP request. It reports missing and stale binaries, wrong roots, edited entries, duplicate managed blocks, invalid TOML, inaccessible files, and failed MCP startup. A manually edited block requires manual review. Doctor avoids launching executables from user-owned entries. The existing `contextsqueeze doctor` continues to check ContextSqueeze settings.
 
 ## Backups and recovery
+
+Use `contextsqueeze uninstall codex` to remove the registration or `contextsqueeze restore codex` to undo the latest eligible change.
 
 The adapter keeps one sensitive `contextsqueeze-codex-backup.json` in Codex home. It contains the exact config bytes from before the most recent mutation, or records that the file was absent. It also records which block the adapter owns. Keep it private and keep it paired with its original Codex home. A persistent `contextsqueeze-codex.lock` serializes adapter mutations.
 

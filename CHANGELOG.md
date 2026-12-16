@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added a verified first-run guide, a reproducible delivery demo, and contributor, security, and benchmark documentation. Public release remains pending license approval and authorization.
+
 - Added native release archives, SHA-256 verification, dependency inventories, and per-user installers for Windows, Ubuntu and Apple Silicon macOS.
 
 - Preserved matching declaration lines when a tight context budget could fit the declaration but deferred its full body.

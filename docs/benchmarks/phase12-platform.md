@@ -2,14 +2,23 @@
 
 ## Run and reproduce
 
-From the repository root with stable Rust and cached Cargo dependencies, build and run the offline suite.
+From the repository root with stable Rust and a native C toolchain, build and run the suite. The offline build requires cached Cargo dependencies. If they are missing, run `cargo fetch --locked` once before you go offline. The suite itself needs no network or model credentials.
 
 ```sh
 cargo build --locked --offline --release --workspace
-target/release/cs-benchmark run markdown --export benchmarks/results/phase12 --commit "$(git rev-parse HEAD)"
+mkdir -p benchmarks/results
+./target/release/cs-benchmark run markdown --export benchmarks/results/phase12 --commit "$(git rev-parse HEAD)"
 ```
 
-Create `benchmarks/results` first, or choose another existing parent directory. Supply a new export directory for each run. On Windows use the `.exe` path and the actual Cargo target directory. `run json` writes the versioned trial data to stdout. Export writes JSON and Markdown from the same observations. `--quick` runs one trial per case and runner. Exit 3 means at least one infrastructure error, product error or timeout occurred. The report still includes all completed and failed trials. Evidence misses and partial results are valid outcomes.
+In PowerShell:
+
+```powershell
+cargo build --locked --offline --release --workspace
+New-Item -ItemType Directory -Force benchmarks/results | Out-Null
+.\target\release\cs-benchmark.exe run markdown --export benchmarks/results/phase12 --commit (git rev-parse HEAD)
+```
+
+Supply a new export directory for each run. Adjust the binary path if you set a custom Cargo target directory. `run json` writes the versioned trial data to stdout. Export writes JSON and Markdown from the same observations. `--quick` runs one trial per case and runner. Exit 3 means at least one infrastructure error, product error or timeout occurred. The report still includes all completed and failed trials. Evidence misses and partial results are valid outcomes.
 
 On current builds, the exporter flushes both reports to temporary files and publishes `results.json` last. If an interruption leaves a directory without `results.json`, rerun with a fresh destination.
 

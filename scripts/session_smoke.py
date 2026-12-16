@@ -60,11 +60,17 @@ def setup(binary, root, base, env):
         USERPROFILE=str(base),
     )
     Path(env["GEMINI_CLI_HOME"]).mkdir()
-    for host in ("codex", "claude", "gemini"):
+    codex_path = Path(env["CODEX_HOME"]) / "config.toml"
+    claude_path = Path(env["CLAUDE_CONFIG_DIR"]) / ".claude.json"
+    gemini_path = Path(env["GEMINI_CLI_HOME"]) / ".gemini/settings.json"
+    for host, config in (("codex", codex_path), ("claude", claude_path), ("gemini", gemini_path)):
+        assert f"{host}=available" in cli(binary, root, env, "detect", host)
+        assert "setup will back up" in cli(binary, root, env, "setup", host, "--dry-run")
+        assert not config.exists()
         assert "setup applied" in cli(binary, root, env, "setup", host)
-    codex = tomllib.loads((Path(env["CODEX_HOME"]) / "config.toml").read_text(encoding="utf-8"))
-    claude = json.loads((Path(env["CLAUDE_CONFIG_DIR"]) / ".claude.json").read_bytes())
-    gemini = json.loads((Path(env["GEMINI_CLI_HOME"]) / ".gemini/settings.json").read_bytes())
+    codex = tomllib.loads(codex_path.read_text(encoding="utf-8"))
+    claude = json.loads(claude_path.read_bytes())
+    gemini = json.loads(gemini_path.read_bytes())
     return {
         "codex": codex["mcp_servers"]["contextsqueeze"],
         "claude": next(iter(claude["projects"].values()))["mcpServers"]["contextsqueeze"],

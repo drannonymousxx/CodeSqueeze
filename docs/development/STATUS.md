@@ -346,6 +346,10 @@ Phase 13 checks cover malformed protocol and parser inputs, output preview bound
 
 The 10,000-file Windows comparison observed full-checkout refresh times of roughly a minute in both versions. The new incremental and unchanged samples ran slower, while the cold sample ran faster. The differing load and single-run indexing measurements leave the relative speed change uncertain. Large-checkout interactive latency remains open. The hardening gate passed and Phase 14 is ready to begin separately.
 
-## Phase 14 — PARTIAL
+## Phase 14 — PASS
 
-The release pipeline packages three native CLI targets with checksums, dependency inventories, and digest-bound source and workflow records. The [installation guide](../install.md) and [release workflow guide](release.md) document the private dry run, stable install paths, updates, and removal. Native artifact acceptance and the release evidence are pending. Public distribution requires a reviewed project license and a separate publication decision. Phase 15 remains unstarted.
+The [native release dry run](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49732644866) passed on `71ec36d`. It verified the complete private candidate, packaged and installed Windows x64, Ubuntu x64 and macOS Arm64 archives, and exercised core retrieval, MCP, and all three generated adapter registrations against the installed binary. The locked workspace matrix passed 75 Windows, 81 Ubuntu and 80 macOS Rust tests. All release regressions and the advisory/license scan passed.
+
+The unchanged offline corpus passed 308 trials each on Windows and Ubuntu WSL2 with the same evidence and byte counts as Phase 13. The [installation guide](../install.md) and [release evidence](release.md) record checksums, sizes, timings, upgrade and rollback, including the tested Windows transition from an earlier build.
+
+The clean-machine gate passed for the private candidate. The provenance record is digest-bound and unsigned. GitHub attestations, OS signing/notarization, a public release, and package-manager publication remain unverified or pending. A reviewed project license and an explicit publication decision are required before distribution outside the private workflow. Phase 15 is ready to begin separately.

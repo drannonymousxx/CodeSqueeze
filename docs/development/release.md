@@ -22,4 +22,28 @@ The optional draft job requires the version tag, a main-branch ancestor, success
 
 The Windows and Ubuntu WSL2 packaging repeat produced identical archive bytes for identical executable bytes. Native linker reproducibility across independent builds remains unmeasured. The standalone WSL2 lifecycle passed installation, the three generated host registrations, replacement, uninstall, and the full MCP fixture. A local Windows file-sharing test held the installed executable open, verified that a failed replacement preserved its bytes, then completed the replacement after releasing the handle.
 
+A separate Windows upgrade fixture used the earlier Phase 12 executable to create an index and handoff, then replaced that exact installed executable with the distinct packaged binary. The existing configuration, index and verified handoff survived. Both builds report workspace version `0.1.0`. Some workstation launches in the nested test path were denied by the local process environment. The native Windows install job completed the full fixture, including its Unicode installation path.
+
 The Cargo manifests, lockfile and Rust sources match the Phase 13 audited baseline. The full offline corpus rerun finished with 308 successes on Windows and 308 on Ubuntu WSL2. Both matched Phase 13 fixture revisions, evidence scores and delivered byte counts. Windows large-checkout context still spends most of its time refreshing the checkout. [Phase 13 performance evidence](../benchmarks/phase13-results.md)
+
+## Native candidate evidence
+
+The [private release run](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49732644866) on `71ec36d` built the three targets below with Rust 1.100.1. Assembly verified 12 assets and produced the [release-candidate artifact](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49732644866/artifacts/16969048128), including `SHA256SUMS`. The installation jobs each rechecked the 12 files and ran against the installed binary.
+
+| Target | Executable bytes | Archive bytes | Installation job |
+|---|---:|---:|---|
+| `x86_64-pc-windows-msvc` | 11,779,072 | 3,620,385 | [Windows Server 2025 x64](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49732644866/job/153204427418) |
+| `x86_64-unknown-linux-gnu` | 13,497,400 | 3,874,239 | [Ubuntu 24.04 x64](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49732644866/job/153204427412) |
+| `aarch64-apple-darwin` | 11,926,288 | 3,438,381 | [macOS 15 Arm64](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49732644866/job/153204427416) |
+
+The native installation jobs passed the full MCP release fixture and used isolated profiles for all three adapter registrations. The Windows job held the executable open to verify that a blocked replacement preserved it. The macOS job parsed the generated Homebrew formula as Ruby. Tap installation and publication remain unverified.
+
+The complete release run and the independent [Rust CI run](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49732644922) passed. The release workflow counted 75 Rust tests on Windows, 81 on Ubuntu, and 80 on macOS, plus four packaging tests and an installed-binary acceptance fixture per platform. The workspace advisory and license checks passed. Attestation and draft creation were skipped for this private dry run.
+
+| Installed command | Windows median / p95 | Ubuntu median / p95 | macOS median / p95 |
+|---|---:|---:|---:|
+| `--version` | 7.86 / 130.76 ms | 0.91 / 1.17 ms | 4.46 / 5.80 ms |
+| `paths` | 7.97 / 8.10 ms | 0.85 / 0.86 ms | 4.38 / 4.48 ms |
+| `doctor` | 7.97 / 8.18 ms | 0.86 / 0.90 ms | 4.43 / 5.06 ms |
+
+These are five invocations per command on hosted runners. The p95 is the maximum of five samples. The Windows version run includes a startup outlier. The hosted samples and Phase 13 workstation samples come from different machines.

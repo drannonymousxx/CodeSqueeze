@@ -18,7 +18,7 @@ New-Item -ItemType Directory -Force benchmarks/results | Out-Null
 .\target\release\cs-benchmark.exe run markdown --export benchmarks/results/phase12 --commit (git rev-parse HEAD)
 ```
 
-Supply a new export directory for each run. Adjust the binary path if you set a custom Cargo target directory. `run json` writes the versioned trial data to stdout. Export writes JSON and Markdown from the same observations. `--quick` runs one trial per case and runner. Exit 3 means at least one infrastructure error, product error or timeout occurred. The report still includes all completed and failed trials. Evidence misses and partial results are valid outcomes.
+Supply a new export directory for each run. Adjust the binary path if you set a custom Cargo target directory. On current builds, `cs-benchmark --version` prints the runner's package version without running a suite. Record the source commit too, since two builds can share a package version. `run json` writes the versioned trial data to stdout. Export writes JSON and Markdown from the same observations. `--quick` runs one trial per case and runner. Exit 3 means at least one infrastructure error, product error or timeout occurred. The report still includes all completed and failed trials. Evidence misses and partial results are valid outcomes.
 
 On current builds, the exporter flushes both reports to temporary files and publishes `results.json` last. If an interruption leaves a directory without `results.json`, rerun with a fresh destination.
 

@@ -43,6 +43,27 @@ pub(super) fn select(
     terms: &[String],
     limit: usize,
 ) -> (Range<usize>, bool) {
+    let declarations = || {
+        file.facts.iter().filter_map(|fact| {
+            if matches!(fact.kind.as_str(), "import" | "export") {
+                return None;
+            }
+            let start = usize::try_from(fact.start).ok()?;
+            let end = usize::try_from(fact.end).ok()?;
+            (start < end && end - start <= limit && text.get(start..end).is_some())
+                .then_some((&fact.name, start..end))
+        })
+    };
+    let narrowest = |range: &Range<usize>| (range.len(), range.start);
+    // A fitting exact declaration always outranks a lexical anchor.
+    if let Some(range) = declarations()
+        .filter(|(name, _)| terms.contains(name))
+        .map(|(_, range)| range)
+        .min_by_key(narrowest)
+    {
+        return (range, true);
+    }
+
     let folded: Vec<_> = terms.iter().map(|term| term.to_lowercase()).collect();
     let mut offset = 0;
     let mut anchor = 0..0;
@@ -59,27 +80,12 @@ pub(super) fn select(
         }
         offset += line.len();
     }
-    let mut node = None;
-    for fact in &file.facts {
-        if matches!(fact.kind.as_str(), "import" | "export") {
-            continue;
-        }
-        let (Ok(start), Ok(end)) = (usize::try_from(fact.start), usize::try_from(fact.end)) else {
-            continue;
-        };
-        if start >= end || end - start > limit || text.get(start..end).is_none() {
-            continue;
-        }
-        let exact = terms.contains(&fact.name);
-        let contains_anchor = best > 0 && start < anchor.end && end > anchor.start;
-        if exact || contains_anchor {
-            let key = (!exact, end - start, start);
-            if node.as_ref().is_none_or(|(previous, _)| key < *previous) {
-                node = Some((key, start..end));
-            }
-        }
-    }
-    if let Some((_, range)) = node {
+    if best > 0
+        && let Some(range) = declarations()
+            .map(|(_, range)| range)
+            .filter(|range| range.start < anchor.end && range.end > anchor.start)
+            .min_by_key(narrowest)
+    {
         return (range, true);
     }
     let mut start = anchor.start;

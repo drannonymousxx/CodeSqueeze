@@ -12,7 +12,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-const USAGE: &str = "Usage: cs-benchmark run json|markdown [--quick] [--commit SHA] [--export NEW_DIRECTORY]\n       cs-benchmark prepare TASK NEW_DIRECTORY\n       cs-benchmark grade json|markdown EXCHANGE.json\n       cs-benchmark corpus";
+const USAGE: &str = "Usage: cs-benchmark run json|markdown [--quick] [--commit SHA] [--export NEW_DIRECTORY]\n       cs-benchmark prepare TASK NEW_DIRECTORY\n       cs-benchmark grade json|markdown EXCHANGE.json\n       cs-benchmark corpus\n       cs-benchmark --version";
 const CAPTURE: u64 = 64 * 1024;
 
 fn main() -> process::ExitCode {
@@ -28,11 +28,15 @@ fn main() -> process::ExitCode {
 
 fn run() -> std::result::Result<bool, String> {
     let args: Vec<_> = env::args_os().skip(1).collect();
-    let corpus = Corpus::parse(SOURCE).map_err(|e| e.to_string())?;
     if args.as_slice() == ["--help"] || args.is_empty() {
         println!("{USAGE}");
         return Ok(true);
     }
+    if args.as_slice() == ["--version"] {
+        println!("cs-benchmark {}", env!("CARGO_PKG_VERSION"));
+        return Ok(true);
+    }
+    let corpus = Corpus::parse(SOURCE).map_err(|e| e.to_string())?;
     if args.as_slice() == ["corpus"] {
         println!("{SOURCE}");
         return Ok(true);

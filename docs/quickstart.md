@@ -30,6 +30,8 @@ For a local client, see the [stdio launch command and MCP tool inputs](integrati
 
 ## Troubleshooting
 
+For a failed agent setup, first run `contextsqueeze --version` and `contextsqueeze doctor` in the agent's terminal environment. Then run `contextsqueeze doctor codex`, `contextsqueeze doctor claude`, or `contextsqueeze doctor gemini` for your integration. A stale executable registration can follow a reinstall to a different path. Rerun the matching setup from the intended checkout after checking its dry-run output. If doctor reports an MCP failure with an existing executable, run the documented host discovery check and include the CLI version, agent version, OS and redacted doctor status in a bug report.
+
 | Symptom | Check |
 |---|---|
 | Command is missing | Add the installation directory to PATH or use the full executable path. [Installation](install.md#verify-and-install) |

@@ -18,6 +18,8 @@ A continuation binds the next position to the checkout, task, budget, ranking ve
 
 Ranking profile 2 keeps the original scoring weights. If a ranked chunk would exceed the remaining budget, a declaration whose name matches a task term can contribute its first line. The range remains byte-faithful and is marked truncated with no complete syntax boundary. The next page starts with the same candidate so its fuller excerpt stays available. Earlier continuation handles must be regenerated after upgrading.
 
+When a fitting exact declaration is available, excerpt selection uses the indexed range directly after verifying the current source. The narrowest declaration and earliest byte offset still break ties. Excerpt selection scans lexical anchors when no fitting exact declaration exists. The scoring rules, source hash verification, and existing continuation fingerprints stay the same.
+
 Context retrieval starts its read transaction on the connection that committed the refresh. This avoids a second open and schema check while keeping the ranking reads in one committed snapshot.
 
 ## Limits

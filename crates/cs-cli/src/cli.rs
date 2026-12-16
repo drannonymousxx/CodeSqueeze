@@ -7,7 +7,11 @@ use std::{
     io::{self, Write},
 };
 
-const HELP: &str = "Usage: contextsqueeze [COMMAND]
+fn write_help(out: &mut impl Write) -> io::Result<()> {
+    use cs_core::retrieval::{DEFAULT_BUDGET, MAX_BUDGET, MIN_BUDGET};
+    writeln!(
+        out,
+        "Usage: contextsqueeze [COMMAND]
 
 Commands:
   version    Show the application version
@@ -27,6 +31,7 @@ Commands:
   search Q   Find indexed paths matching one literal phrase
   context Q [--budget BYTES] [--continue HANDLE]
              Retrieve ranked source with provenance and a continuation
+             Source budget: {MIN_BUDGET}–{MAX_BUDGET} bytes (default {DEFAULT_BUDGET})
   mcp [--root DIRECTORY]
              Serve repository tools over MCP stdio
   inspect P  Show syntax and imports for an indexed relative path
@@ -36,7 +41,9 @@ Commands:
 
 Options:
   -h, --help    Show this help
-  --version     Show the application version";
+  --version     Show the application version"
+    )
+}
 
 pub enum Error {
     Usage,
@@ -184,7 +191,7 @@ pub fn run(args: impl Iterator<Item = OsString>, out: &mut impl Write) -> Result
                 _ => return Err(Error::Usage),
             }
         }
-        None | Some("-h" | "--help" | "help") => writeln!(out, "{HELP}"),
+        None | Some("-h" | "--help" | "help") => write_help(out),
         Some("version" | "--version") => {
             writeln!(out, "contextsqueeze {}", env!("CARGO_PKG_VERSION"))
         }

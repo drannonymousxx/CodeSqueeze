@@ -2,6 +2,20 @@ use cs_benchmark::{AgentExchange, Corpus, SOURCE, corpus_hash};
 use serde_json::{Value, json};
 use std::{fs, process::Command};
 
+#[test]
+fn version_is_available_without_running_a_corpus() {
+    let executable = env!("CARGO_BIN_EXE_cs-benchmark");
+    let version = Command::new(executable).arg("--version").output().unwrap();
+    assert!(version.status.success());
+    assert_eq!(
+        version.stdout,
+        format!("cs-benchmark {}\n", env!("CARGO_PKG_VERSION")).as_bytes()
+    );
+    let invalid = Command::new(executable).arg("--unknown").output().unwrap();
+    assert_eq!(invalid.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&invalid.stderr).contains("Usage:"));
+}
+
 fn manifest() -> Value {
     serde_json::from_str(SOURCE).unwrap()
 }

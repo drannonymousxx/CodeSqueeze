@@ -147,6 +147,10 @@ fn help_version_and_usage_contract() {
     for flag in ["--help", "-h", "help"] {
         assert_eq!(f.run(&[flag], 0).stdout, help);
     }
+    use cs_core::retrieval::{DEFAULT_BUDGET, MAX_BUDGET, MIN_BUDGET};
+    assert!(String::from_utf8_lossy(&help).contains(&format!(
+        "Source budget: {MIN_BUDGET}–{MAX_BUDGET} bytes (default {DEFAULT_BUDGET})"
+    )));
     let version = format!("contextsqueeze {}\n", env!("CARGO_PKG_VERSION"));
     for flag in ["--version", "version"] {
         assert_eq!(f.run(&[flag], 0).stdout, version.as_bytes());
@@ -312,6 +316,8 @@ fn inspect_is_scoped_to_indexed_keys_and_escapes_names() {
     .unwrap();
     fs::write(root.join("util.ts"), "export const x = 42;").unwrap();
     fs::write(root.join("notes.txt"), "searchable").unwrap();
+    fs::create_dir(root.join("module space")).unwrap();
+    fs::write(root.join("module space/λ.rs"), "fn greeting_λ() {}").unwrap();
     let invoke = |args: &[&str]| f.command().current_dir(&root).args(args).output().unwrap();
     assert!(invoke(&["index"]).status.success());
     let out = invoke(&["inspect", "main.ts"]);
@@ -319,6 +325,11 @@ fn inspect_is_scoped_to_indexed_keys_and_escapes_names() {
     let text = String::from_utf8(out.stdout).unwrap();
     assert!(text.contains("import \"./util\" -> \"util.ts\""));
     assert!(text.contains("function \"greet\""));
+    let unicode = invoke(&["inspect", "module space/λ.rs"]);
+    assert!(unicode.status.success());
+    let text = String::from_utf8(unicode.stdout).unwrap();
+    assert!(text.starts_with("analysis=parsed\n"));
+    assert!(text.contains("function \"greeting_λ\""));
     assert_eq!(
         invoke(&["inspect", "notes.txt"]).stdout,
         b"analysis=unsupported\n"

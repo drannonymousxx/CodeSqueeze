@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Showed the supported context byte budgets and default in CLI help.
+- Added a standalone version check to the offline benchmark runner.
+- Skipped lexical scanning during excerpt selection when an exact indexed declaration fits. The verified source range and ranking order are preserved.
+- Clarified first-run installation and agent troubleshooting, and added CLI inspection coverage for Unicode filenames and directories containing spaces.
+
 ## 0.1.0
 
 The [first release notes](docs/releases/v0.1.0.md) summarize the supported platforms and user-facing changes.

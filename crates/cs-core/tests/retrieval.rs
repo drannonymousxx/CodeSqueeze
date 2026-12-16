@@ -87,6 +87,23 @@ fn golden_definition_importer_and_test_outrank_lexical_noise() {
 }
 
 #[test]
+fn fitting_exact_declaration_beats_a_stronger_lexical_anchor_in_the_same_file() {
+    let (dir, project) = fixture();
+    let root = dir.path().join("checkout");
+    let source = "fn other() { let _ = \"reconcile_λ invoice\"; }\nfn reconcile_λ() {}\n";
+    put(&root, "ledger.rs", source);
+
+    let page = project
+        .context(&request("reconcile_λ invoice"), &RUN)
+        .unwrap();
+    let evidence = &page.evidence[0];
+    let start = source.find("fn reconcile_λ").unwrap();
+    assert!(evidence.syntax_boundary && evidence.parsed);
+    assert_eq!(evidence.range, start..source.len() - 1);
+    assert_eq!(evidence.text, "fn reconcile_λ() {}");
+}
+
+#[test]
 fn budget_pages_are_deterministic_and_stale_handles_fail() {
     let (dir, project) = fixture();
     let root = dir.path().join("checkout");

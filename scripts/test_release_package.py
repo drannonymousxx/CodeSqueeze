@@ -3,12 +3,22 @@ import unittest
 from pathlib import Path
 
 from release_package import (
-    TARGETS, archive_binary, checked_version, digest, homebrew_formula, names,
+    TARGETS, archive_binary, checked_version, digest, homebrew_formula, lock_digest, names,
     validate_bom, validate_tag, write_archive,
 )
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_lock_provenance_is_stable_across_checkout_line_endings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            lock = Path(directory) / "Cargo.lock"
+            lock.write_bytes(b"version = 4\n\n[[package]]\n")
+            expected = lock_digest(lock)
+            lock.write_bytes(b"version = 4\r\n\r\n[[package]]\r\n")
+            self.assertEqual(lock_digest(lock), expected)
+            lock.write_bytes(b"version = 5\n\n[[package]]\n")
+            self.assertNotEqual(lock_digest(lock), expected)
+
     def test_tag_and_safe_archive_names(self):
         validate_tag("v0.1.0-rc.1", "0.1.0-rc.1")
         self.assertRaises(ValueError, validate_tag, "v0.2.0", "0.1.0")

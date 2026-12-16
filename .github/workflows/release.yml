@@ -110,7 +110,7 @@ jobs:
           compression-level: 0
 
   assemble:
-    needs: [package, checks]
+    needs: package
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -171,7 +171,7 @@ jobs:
 
   attest:
     if: github.event_name == 'workflow_dispatch' && inputs.attest
-    needs: install
+    needs: [checks, install]
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -195,9 +195,9 @@ jobs:
   draft:
     if: >-
       ${{ always() && github.event_name == 'workflow_dispatch' && inputs.draft &&
-      needs.version.result == 'success' && needs.install.result == 'success' &&
+      needs.version.result == 'success' && needs.checks.result == 'success' && needs.install.result == 'success' &&
       (needs.attest.result == 'success' || needs.attest.result == 'skipped') }}
-    needs: [version, install, attest]
+    needs: [version, checks, install, attest]
     runs-on: ubuntu-24.04
     permissions:
       contents: write

@@ -64,6 +64,10 @@ def digest(path):
         return hashlib.file_digest(source, "sha256").hexdigest()
 
 
+def lock_digest(path):
+    return checksum(path.read_bytes().replace(b"\r\n", b"\n"))
+
+
 def cargo_metadata(target):
     return json.loads(subprocess.check_output(
         ["cargo", "metadata", "--locked", "--format-version", "1", "--filter-platform", target],
@@ -181,7 +185,7 @@ def provenance(archive, binary, target, version, commit):
     run = os.getenv("GITHUB_RUN_ID")
     workflow = os.getenv("GITHUB_WORKFLOW_REF")
     materials = [{"name": "source", "digest": {"gitCommit": commit}},
-                 {"name": "Cargo.lock", "digest": {"sha256": digest(ROOT / "Cargo.lock")}}]
+                 {"name": "Cargo.lock", "digest": {"sha256": lock_digest(ROOT / "Cargo.lock")}}]
     if repository:
         materials[0]["uri"] = f"https://github.com/{repository}"
     details = {"builder": {"id": f"https://github.com/{workflow}" if workflow else "local"}}
@@ -246,14 +250,15 @@ def verify_payload(folder, version, target, commit, require_license=False):
     doc = json.loads((folder / provenance_name).read_bytes())
     definition = doc["predicate"]["buildDefinition"]
     details = doc["predicate"]["runDetails"]
+    if definition["resolvedDependencies"][1]["digest"] != {"sha256": lock_digest(ROOT / "Cargo.lock")}:
+        raise ValueError(f"provenance lockfile digest differs for {target}")
     if (doc["_type"] != "https://in-toto.io/Statement/v1"
             or doc["predicateType"] != "https://slsa.dev/provenance/v1"
             or doc["subject"] != [{"name": archive_name, "digest": {"sha256": digest(archive)}}]
             or definition["externalParameters"] != {"target": target, "version": version}
             or definition["resolvedDependencies"][0]["digest"] != {"gitCommit": commit}
-            or definition["resolvedDependencies"][1]["digest"] != {"sha256": digest(ROOT / "Cargo.lock")}
             or details["byproducts"] != [{"name": TARGETS[target][1], "digest": {"sha256": checksum(binary)}}]):
-        raise ValueError("provenance does not bind this source and artifact")
+        raise ValueError(f"provenance does not bind source and artifact for {target}")
 
 
 def homebrew_formula(folder, version):

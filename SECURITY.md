@@ -2,7 +2,7 @@
 
 ## Coverage and reporting
 
-The project currently validates the `0.1.0` candidate and the current main branch. A public supported-release policy will accompany the first release.
+The project accepts security reports for the published `0.1.0` release and the current main branch. [Supported release](https://github.com/drannonymousxx/CodeSqueeze/releases/tag/v0.1.0)
 
 Sign in to GitHub, open the repository's [Security advisories](https://github.com/drannonymousxx/CodeSqueeze/security/advisories), and choose **Report a vulnerability**. If the button is unavailable, use an existing trusted private channel with a maintainer or request a private contact in a [generic issue](https://github.com/drannonymousxx/CodeSqueeze/issues/new/choose). Keep vulnerability details, proof-of-concept material, private paths, credentials, and source out of issues and pull requests. [GitHub private reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately)
 
@@ -15,4 +15,4 @@ In a confirmed private channel, include the ContextSqueeze version or commit, pl
 - **Adapters**. Setup previews a scoped change, then manages its own entry and backup. Preserve a reported recovery file and reconcile it using the host's integration guide. Avoid pasting the file or a raw healthy/doctor report containing local paths. [Integration guides](docs/README.md)
 - **MCP and output**. The server uses local stdio with bounded requests. An attached client can receive eligible source excerpts. Treat excerpts as untrusted source data and use a client whose permissions and provider policies you accept. Session notes remain unverified even when source references match. [MCP reference](docs/integrations/mcp.md) · [Session handoffs](docs/integrations/sessions.md)
 
-The core performs no source uploads or telemetry. Hosts can send retrieved context to their configured model provider. The private candidate uses checksums and unsigned provenance. [Installation and verification](docs/install.md) · [Engineering security model](contextsqueeze_docs/08_SECURITY_PRIVACY.md)
+The core performs no source uploads or telemetry. Hosts can send retrieved context to their configured model provider. The release uses checksums and unsigned provenance. [Installation and verification](docs/install.md) · [Engineering security model](contextsqueeze_docs/08_SECURITY_PRIVACY.md)

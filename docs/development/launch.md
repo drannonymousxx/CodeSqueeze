@@ -1,6 +1,6 @@
 # OSS launch checklist
 
-Phase 15 stays partial until an external developer can install the released binary and use it without maintainer help. This checklist records the private candidate and the remaining public transition.
+Phase 15 closes when a first-time user can install the published release and retrieve repository context using a supported coding agent. This checklist records the public release and acceptance evidence.
 
 ## Engineering completed
 
@@ -16,27 +16,27 @@ Phase 15 stays partial until an external developer can install the released bina
 
 1. [x] Reconfirm the candidate revision and [commit metadata](#public-history-review). The maintainer authorized publication after the release checks pass and directed that existing history be preserved.
 2. [x] Verify public repository visibility and signed-out access to the README and license. GitHub identifies the repository license as Apache-2.0.
-3. [ ] Enable and verify [private vulnerability reporting](#private-vulnerability-reporting) before publishing binaries.
+3. [x] Enable and verify [private vulnerability reporting](#private-vulnerability-reporting) before publishing binaries.
 4. [x] Recheck [dependency security](#dependency-security) after the visibility change and review any open alerts.
-5. [ ] Create and push the approved `v0.1.0` tag at the exact candidate source revision below. Confirm the remote tag resolves to that commit.
-6. [ ] Prepare a GitHub draft with the [release notes](../releases/v0.1.0.md) and the exact verified candidate files. Review the draft and publish only after approval.
-7. [ ] Run [anonymous acceptance](#anonymous-acceptance) and attach sanitized results to the Phase 15 record.
+5. [x] Create and verify the `v0.1.0` tag at the exact candidate revision below.
+6. [x] Publish [v0.1.0](https://github.com/drannonymousxx/CodeSqueeze/releases/tag/v0.1.0) with the [release notes](../releases/v0.1.0.md) and all 13 verified candidate files.
+7. [x] Complete [anonymous acceptance](#anonymous-acceptance) and record the result in [Phase 15 status](STATUS.md#phase-15--pass).
 
 The repository About description is optional. A suitable line is “Local repository context for Codex, Claude Code, and Gemini CLI.” Review topics and social preview separately.
 
-## v0.1.0 candidate
+## v0.1.0 release
 
 Tag target `13a1d79737c929a85d545f3cf7506d886f2b5fa6`. Cargo workspace metadata and the packaged CLI report `0.1.0`. The release workflow accepts exactly `v0.1.0` for that version. The preparation changes on main are documentation and ignore rules. The tag target identifies the source embedded in the tested artifact provenance.
 
 The [Phase 15 evidence-only CI](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49781817723), [licensed source CI](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49784074025), and [licensed release workflow](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49784074174) passed. The licensed run built and installed Windows x64, Ubuntu x64, and macOS Arm64 archives. The earlier [pre-license candidate](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49779861349/artifacts/16988179481) is historical installation evidence.
 
-The [private artifact](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49784074174/artifacts/16991159361) has SHA-256 `1e794b1a26cc4e8443bd91c495646d262a2916b4adc031c338b4724233366486`. Unpack it and attach its 13 top-level files individually, including `SHA256SUMS`. Use Python 3.12 from the source checkout to verify the bundle first.
+The [workflow candidate ZIP](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49784074174/artifacts/16991159361) has SHA-256 `1e794b1a26cc4e8443bd91c495646d262a2916b4adc031c338b4724233366486`. Its 13 top-level files, including `SHA256SUMS`, were attached individually. To reproduce package verification, run the following from the source checkout against a directory containing the downloaded release assets.
 
 ```sh
-python -B scripts/release_package.py verify "CANDIDATE_DIR" --commit 13a1d79737c929a85d545f3cf7506d886f2b5fa6 --require-license
+python -B scripts/release_package.py verify "RELEASE_ASSET_DIR" --commit 13a1d79737c929a85d545f3cf7506d886f2b5fa6 --require-license
 ```
 
-The verified candidate can be attached directly after the reporting check and version tag. A manual dispatch from the tag using the draft option in [release engineering](release.md) builds a fresh bundle. If that procedure is used or the existing artifact expires, verify the new bundle from the same approved commit and record its digests before publishing. Use one verified bundle per release.
+GitHub's uploaded digests matched all 13 files before publication. All 13 were then downloaded without authentication and matched the candidate SHA-256 hashes. The package verifier also validated the 12 manifest-listed files, license, SBOMs and unsigned provenance from the public downloads.
 
 ## Public history review
 
@@ -46,7 +46,7 @@ Git history contains a personal-provider address in author and committer metadat
 
 ## Private vulnerability reporting
 
-Private vulnerability reporting is enabled. The public Advisories page shows **Report a vulnerability**, and following the link while signed out goes to GitHub sign-in. A signed-in check from an account without repository access is pending.
+Private vulnerability reporting is enabled. The public Advisories page shows **Report a vulnerability** and prompts signed-out users to sign in. The maintainer confirmed that the form opened from a signed-in non-collaborator account before the release was tagged.
 
 1. Under **Settings → Advanced Security** (or **Code security**), enable **Private vulnerability reporting** and reload the page to confirm the setting remained enabled.
 2. From a separate GitHub account with no maintainer or collaborator access, open **Security → Advisories** and choose **Report a vulnerability**.
@@ -65,7 +65,7 @@ After making the repository public, open **Settings → Advanced Security**, and
 
 ## Anonymous acceptance
 
-**Pending public release.** Use a clean OS profile or disposable machine on a supported target, without Rust. Open GitHub signed out or with a non-collaborator account. Use a fresh host profile if agent verification requires sign-in.
+The production site served direct links for all three archives and the checksum manifest. All GitHub asset downloads and checksum checks passed without authentication. On Linux x64 under WSL, the anonymously downloaded bundle passed an isolated install using a system-only PATH, CLI version, paths, doctor, delivery demo, and real stdio MCP calls using the registrations generated by all three adapters. The full fixture also passed rollback, replacement and reinstall. On Windows, the public ZIP passed installer and delivery demo checks. The installed Codex, Claude Code and Gemini CLI hosts discovered the tools and made real MCP calls in disposable profiles. Use a clean OS profile or disposable machine on a supported target, without Rust, to reproduce the steps below.
 
 1. Open [CodeSqueeze](https://github.com/drannonymousxx/CodeSqueeze) and follow the README to [GitHub Releases](https://github.com/drannonymousxx/CodeSqueeze/releases).
 2. Select `v0.1.0` and download the archive, installer, and `SHA256SUMS`. Match the OS and architecture using the [installation table](../install.md#get-the-archive).
@@ -78,7 +78,7 @@ After making the repository public, open **Settings → Advanced Security**, and
 
 ## Website handoff
 
-A future website can link to these canonical resources. The website source belongs in a separate private `contextsqueeze-web` repository. GitHub Releases remains the binary distribution source and the OSS project can be used directly from GitHub.
+The [production website](https://contextsqueeze.vercel.app/) is public. Its source remains in the separate private `contextsqueeze-web` repository. GitHub Releases remains the binary distribution source. Website commit `244670a` links directly to the three platform archives and `SHA256SUMS`.
 
 | Destination | Canonical location |
 |---|---|
@@ -87,4 +87,4 @@ A future website can link to these canonical resources. The website source belon
 | First use and agents | [Quick start](../quickstart.md) · [Documentation index](../README.md) |
 | Evidence and reporting | [Benchmark methodology](../benchmarks/README.md) · [Security policy](../../SECURITY.md) · [Contributor guide](../../CONTRIBUTING.md) |
 
-Website creation and deployment, Phase 16 work based on real feedback, and optional package-manager publication, signing, or platform expansion are separate milestones. Phase 17 requires evidence of traction and its own decision.
+Phase 16 work based on real feedback and optional package-manager publication, signing, or platform expansion are separate milestones. Phase 17 requires evidence of traction and its own decision.

@@ -2,7 +2,7 @@
 
 ## Get the archive
 
-[GitHub Releases](https://github.com/drannonymousxx/CodeSqueeze/releases) is the release download page. Get the archive for your target, its installer, and `SHA256SUMS` from the same release. For pre-release testing, repository collaborators can use the private bundle linked in the [launch checklist](development/launch.md#v010-candidate).
+Get the archive for your target, its installer, and `SHA256SUMS` from the same [GitHub release](https://github.com/drannonymousxx/CodeSqueeze/releases/tag/v0.1.0).
 
 | Platform tested by the release workflow | Target | Archive | Default program location |
 |---|---|---|---|
@@ -14,7 +14,7 @@ The Linux release requires glibc 2.39 and the usual libgcc runtime. Verification
 
 ## Verify and install
 
-Compute the SHA-256 digests of the archive and installer and compare each against the exact filename in `SHA256SUMS` before running the installer. Stop if either differs. A checksum establishes integrity against a trusted manifest. The private candidate is unsigned.
+Compute the SHA-256 digests of the archive and installer and compare each against the exact filename in `SHA256SUMS` before running the installer. Stop if either differs. A checksum establishes integrity against a trusted manifest. The release artifacts and provenance are unsigned.
 
 On Windows the default installer works with the built-in Windows PowerShell from an ordinary user account.
 

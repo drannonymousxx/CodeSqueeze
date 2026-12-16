@@ -1,5 +1,9 @@
 # Release engineering
 
+## v0.1.1 publication
+
+The [published patch](https://github.com/drannonymousxx/CodeSqueeze/releases/tag/v0.1.1) uses the [verified candidate](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49904253517) at `76dfe343fb665e36d89844b00aa860f06081258b`. All 13 public assets matched the candidate after anonymous download. The package verifier validated the 12 files listed in `SHA256SUMS`, including licenses, SBOMs and provenance. Optional GitHub attestations were skipped, and the bundled provenance remains unsigned. The production website's download links were verified after commit `35535ba63ec3282d5b8bee4ceeb0e6d781795bfe`.
+
 Phase 14 uses the version in `[workspace.package]` as the release version and the CLI inherits it. Tags must be exactly `v<version>` and build metadata is excluded from distribution filenames. SemVer prerelease versions carry the matching GitHub prerelease flag. The workspace continues to version configuration and SQLite schemas independently. The default Cargo release profile retains its standard optimization and panic behavior. Release packaging adds no cross-compilation or symbol stripping.
 
 ## Dry run

@@ -392,6 +392,10 @@ The implementation at `a10f3db1b5812c682bf835dff25db57662113bb0` passed the lock
 
 The v0.1.0 tag and published artifacts were preserved. The production website checkout remains at `244670a`. Phase 17 remains deferred pending evidence of traction and separate maintainer approval.
 
-## v0.1.1 patch release — IN PROGRESS
+## v0.1.1 patch release — PUBLISHED
 
-The v0.1.1 candidate contains the accepted Phase 16 changes. Package version metadata, install examples, security coverage, and user-facing notes are being updated. The v0.1.0 release remains published at its original tag. The patch release will not be tagged or published until native checks, dependency review, package assembly, and installed-binary acceptance succeed on all three targets. Phase 17 remains deferred.
+The [v0.1.1 release](https://github.com/drannonymousxx/CodeSqueeze/releases/tag/v0.1.1) is published from `76dfe343fb665e36d89844b00aa860f06081258b`. [Rust CI](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49904253333), [CodeQL](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49904253263), and the [release candidate](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49904253517) passed, including dependency review, native packaging and installation on Windows x64, Ubuntu x64 and macOS Arm64.
+
+The candidate ZIP matched GitHub's SHA-256 `d692f1a9b4ad8ede84a79d2c8c6029a3e39e3bd11313f26283c5bbc75ecade8b`. The package verifier checked all 12 manifest-listed assets with the project license required. All 13 published files were downloaded anonymously, matched the candidate digests, and passed the package verifier. The bundled provenance records are unsigned. The optional GitHub attestation and draft workflow jobs were skipped. The release was published after checking the uploaded asset digests.
+
+The [production website](https://contextsqueeze.vercel.app/) serves the v0.1.1 archive, checksum and release links after website commit `35535ba63ec3282d5b8bee4ceeb0e6d781795bfe`. The v0.1.0 tag remains at `13a1d79737c929a85d545f3cf7506d886f2b5fa6`. Phase 17 remains deferred pending independent adoption evidence.

@@ -2,9 +2,9 @@
 
 ## Coverage and reporting
 
-The project currently validates the private `0.1.0` candidate and the current main branch. A public supported-release policy will accompany the first approved release.
+The project currently validates the `0.1.0` candidate and the current main branch. A public supported-release policy will accompany the first release.
 
-Open the repository's [Security advisories](https://github.com/drannonymousxx/CodeSqueeze/security/advisories) and choose **Report a vulnerability** when that option is available. The external reporting form is pending verification during private candidate testing. If the button is unavailable, use an existing trusted private channel with a maintainer or request a private contact in a [generic issue](https://github.com/drannonymousxx/CodeSqueeze/issues/new/choose). Keep vulnerability details, proof-of-concept material, private paths, credentials, and source out of issues and pull requests. [GitHub private reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately)
+Sign in to GitHub, open the repository's [Security advisories](https://github.com/drannonymousxx/CodeSqueeze/security/advisories), and choose **Report a vulnerability**. If the button is unavailable, use an existing trusted private channel with a maintainer or request a private contact in a [generic issue](https://github.com/drannonymousxx/CodeSqueeze/issues/new/choose). Keep vulnerability details, proof-of-concept material, private paths, credentials, and source out of issues and pull requests. [GitHub private reporting](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/report-privately)
 
 In a confirmed private channel, include the ContextSqueeze version or commit, platform, affected operation, impact and a minimal synthetic reproduction. Omit secrets, account files and private source.
 

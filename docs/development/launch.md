@@ -14,10 +14,10 @@ Phase 15 stays partial until an external developer can install the released bina
 
 ## Maintainer and post-public actions
 
-1. [ ] Review the exact candidate and the [commit metadata](#public-history-review), then authorize both public repository visibility and the first release. Decide whether signing or notarization is needed for this release.
-2. [ ] Change repository visibility to **Public** in GitHub Settings. Verify the README, license, and notes are readable while signed out.
+1. [x] Reconfirm the candidate revision and [commit metadata](#public-history-review). The maintainer authorized publication after the release checks pass and directed that existing history be preserved.
+2. [x] Verify public repository visibility and signed-out access to the README and license. GitHub identifies the repository license as Apache-2.0.
 3. [ ] Enable and verify [private vulnerability reporting](#private-vulnerability-reporting) before publishing binaries.
-4. [ ] Recheck [dependency security](#dependency-security) after the visibility change and review any open alerts.
+4. [x] Recheck [dependency security](#dependency-security) after the visibility change and review any open alerts.
 5. [ ] Create and push the approved `v0.1.0` tag at the exact candidate source revision below. Confirm the remote tag resolves to that commit.
 6. [ ] Prepare a GitHub draft with the [release notes](../releases/v0.1.0.md) and the exact verified candidate files. Review the draft and publish only after approval.
 7. [ ] Run [anonymous acceptance](#anonymous-acceptance) and attach sanitized results to the Phase 15 record.
@@ -36,17 +36,17 @@ The [private artifact](https://github.com/drannonymousxx/CodeSqueeze/actions/run
 python -B scripts/release_package.py verify "CANDIDATE_DIR" --commit 13a1d79737c929a85d545f3cf7506d886f2b5fa6 --require-license
 ```
 
-The verified candidate can be attached directly after tag approval. A manual dispatch from the tag using the draft option in [release engineering](release.md) builds a fresh bundle. If that procedure is used or the existing artifact expires, verify the new bundle from the same approved commit and record its digests before publishing. Use one verified bundle per release.
+The verified candidate can be attached directly after the reporting check and version tag. A manual dispatch from the tag using the draft option in [release engineering](release.md) builds a fresh bundle. If that procedure is used or the existing artifact expires, verify the new bundle from the same approved commit and record its digests before publishing. Use one verified bundle per release.
 
 ## Public history review
 
 Gitleaks 8.30.0 found zero matches in both the tracked source at `13a1d79` and the reachable Git history. A separate check searched 403 distinct blobs from 37 commits for credential markers and maintainer-specific paths, and checked historical filenames for env files, credential stores, private keys, certificates, databases, and benchmark exports. It found no matches. Local credential and key-file ignore rules are in place.
 
-Git history contains one ordinary personal-provider address in author or committer metadata. The maintainer should confirm that its public exposure is intended before changing visibility. The address is omitted from the audit record. If history needs to change, review the new source revision and rebuild the candidate before selecting a tag target.
+Git history contains a personal-provider address in author and committer metadata. That metadata is now publicly readable. The address is omitted from the audit record. The maintainer directed that existing public history be preserved.
 
 ## Private vulnerability reporting
 
-External reporting is pending. GitHub's external reporter flow requires a public repository.
+Private vulnerability reporting is enabled. The public Advisories page shows **Report a vulnerability**, and following the link while signed out goes to GitHub sign-in. A signed-in check from an account without repository access is pending.
 
 1. Under **Settings → Advanced Security** (or **Code security**), enable **Private vulnerability reporting** and reload the page to confirm the setting remained enabled.
 2. From a separate GitHub account with no maintainer or collaborator access, open **Security → Advisories** and choose **Report a vulnerability**.
@@ -58,6 +58,8 @@ External reporting is pending. GitHub's external reporter flow requires a public
 The workspace uses a checked-in Cargo lockfile and a locked advisory and license review in CI. Dependabot security updates can open reviewable PRs using the repository settings alone. Scheduled version updates are deferred, so this repository has no `dependabot.yml`. Review security PRs and keep auto-merge disabled. [GitHub Dependabot configuration](https://docs.github.com/en/code-security/concepts/supply-chain-security/about-the-dependabot-yml-file)
 
 While the repository was private, the GitHub API confirmed an active dependency graph with 129 Cargo entries, enabled Dependabot alerts with zero open alerts, and enabled, unpaused Dependabot security updates. Auto-merge was disabled.
+
+After the repository became public, GitHub returned a Dependency Graph SBOM with 135 package records. Dependabot alerts were enabled with zero open alerts, security updates were enabled and unpaused, and auto-merge was disabled. GitHub secret scanning and push protection were enabled. The first open secret-alert query returned zero results.
 
 After making the repository public, open **Settings → Advanced Security**, and confirm **Dependency graph**, **Dependabot alerts**, and **Dependabot security updates** are enabled and updates are unpaused. Open **Insights → Dependency graph** to confirm dependencies are listed, and **Security → Dependabot** to review current alerts.
 

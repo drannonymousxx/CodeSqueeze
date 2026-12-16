@@ -4,7 +4,7 @@ ContextSqueeze gives coding agents targeted source excerpts from a local checkou
 
 ## Install
 
-Verified targets are **Windows x64**, **Ubuntu 24.04 x64** (glibc 2.39), and **macOS Apple Silicon**. Packaged installs run without Rust. The `0.1.0` candidate is available to authorized repository collaborators. Public downloads are pending release authorization. The [installation guide](docs/install.md) covers artifact selection, SHA-256 verification, PATH, updates, and removal.
+Verified targets are **Windows x64**, **Ubuntu 24.04 x64** (glibc 2.39), and **macOS 15 Apple Silicon**. Packaged installs run without Rust. The [installation guide](docs/install.md) covers artifact selection, SHA-256 verification, PATH, updates, and removal. Check [GitHub Releases](https://github.com/drannonymousxx/CodeSqueeze/releases) for available downloads.
 
 ## Quick start
 

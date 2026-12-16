@@ -3,6 +3,7 @@
 | I want to | Start here |
 |---|---|
 | Download, verify, upgrade, or remove ContextSqueeze | [Installation](install.md) |
+| See what is included in v0.1.0 | [First release notes](releases/v0.1.0.md) |
 | Retrieve my first source excerpt | [Quick start and delivery demo](quickstart.md) |
 | Look up CLI commands or local data paths | [CLI reference](cli.md) |
 | Configure a coding agent | [Codex](integrations/codex.md), [Claude Code](integrations/claude.md), or [Gemini CLI](integrations/gemini.md) |

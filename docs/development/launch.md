@@ -1,47 +1,88 @@
 # OSS launch checklist
 
-## Engineering
+Phase 15 stays partial until an external developer can install the released binary and use it without maintainer help. This checklist records the private candidate and the remaining public transition.
 
-- [x] README, demo, and documentation entry points.
-- [x] Installation, troubleshooting, cleanup, and agent quick starts.
-- [x] Contribution guide, security disclosure policy, issue forms, and starter tasks.
-- [x] Public-facing benchmark methodology and reproducible commands.
-- [x] Checked 152 relative links and anchors, two issue forms, tracker configuration, the PR template, and release workflow YAML.
-- [x] Fresh-user procedure passed against the private candidate on all three supported targets.
-- [x] Native CI and the Phase 15 release candidate passed.
-- [x] Recorded the approved Apache-2.0 project license in source and release metadata.
+## Engineering completed
 
-## Maintainer actions
+- [x] Apache-2.0 is applied in source and release metadata.
+- [x] Installation, the delivery demo, and all three agent guides have clean-profile acceptance on supported targets.
+- [x] Candidate checksums, SBOMs, provenance, notices, installers, and archives passed verification.
+- [x] The [v0.1.0 release notes](../releases/v0.1.0.md), contribution and security policies, community templates, and benchmark methodology are prepared.
+- [x] Three open [starter issues](starter-tasks.md) have newcomer labels and testable acceptance criteria.
+- [x] Redacted secret scans and the dependency-security settings check completed on the private repository.
+- [x] The [anonymous acceptance procedure](#anonymous-acceptance) is ready.
 
-- [ ] Authorize public repository visibility and the first release. Approve the version/tag and review the exact candidate.
-- [ ] Confirm a private vulnerability reporting route and verify the external reporter view. If using GitHub, enable private reporting when the repository becomes public.
-- [ ] Decide whether OS signing/notarization or signed attestations are required for the first release and arrange credentials or entitlement if needed.
-- [ ] Approve package-manager publishing separately if wanted. Direct verified archives already have an installation path.
-- [ ] If a website is authorized later, decide the domain, separate private repository and deployment. The release remains independent.
+## Maintainer and post-public actions
 
-## Project license
+1. [ ] Review the exact candidate and the [commit metadata](#public-history-review), then authorize both public repository visibility and the first release. Decide whether signing or notarization is needed for this release.
+2. [ ] Change repository visibility to **Public** in GitHub Settings. Verify the README, license, and notes are readable while signed out.
+3. [ ] Enable and verify [private vulnerability reporting](#private-vulnerability-reporting) before publishing binaries.
+4. [ ] Recheck [dependency security](#dependency-security) after the visibility change and review any open alerts.
+5. [ ] Create and push the approved `v0.1.0` tag at the exact candidate source revision below. Confirm the remote tag resolves to that commit.
+6. [ ] Prepare a GitHub draft with the [release notes](../releases/v0.1.0.md) and the exact verified candidate files. Review the draft and publish only after approval.
+7. [ ] Run [anonymous acceptance](#anonymous-acceptance) and attach sanitized results to the Phase 15 record.
 
-The maintainer approved `Apache-2.0` for ContextSqueeze. The canonical root license ships in new release archives alongside the bundled dependency notices. Use a licensed candidate for the first public release review. Earlier private candidate links below record the installation evidence collected before license approval. [Project license](../../LICENSE)
+The repository About description is optional. A suitable line is “Local repository context for Codex, Claude Code, and Gemini CLI.” Review topics and social preview separately.
 
-## Fresh-user acceptance
+## v0.1.0 candidate
 
-Start with the [README](../../README.md) and only the access an authorized candidate tester needs. Use a fresh OS user profile or disposable VM and a copy of the sample project. Follow [installation](../install.md) through selecting the target, verifying the archive and installer against `SHA256SUMS`, and installing the packaged executable. Run `--version`, `paths` and `doctor` from the sample directory. Follow the [delivery demo](../quickstart.md) and verify the stated search paths, definition, and source byte range.
+Tag target `13a1d79737c929a85d545f3cf7506d886f2b5fa6`. Cargo workspace metadata and the packaged CLI report `0.1.0`. The release workflow accepts exactly `v0.1.0` for that version. The preparation changes on main are documentation and ignore rules. The tag target identifies the source embedded in the tested artifact provenance.
 
-Follow one or more agent guides from that checkout. Run detect, dry-run, setup and doctor. Confirm the registered command launches the installed binary, discovers the tools and returns the demo source over MCP. Then locate the troubleshooting section and follow the guide for removing the registration and executable. Confirm the index and handoff policy described in the removal instructions. Restore a managed registration only if you intend to undo its most recent change.
+The [Phase 15 evidence-only CI](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49781817723), [licensed source CI](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49784074025), and [licensed release workflow](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49784074174) passed. The licensed run built and installed Windows x64, Ubuntu x64, and macOS Arm64 archives. The earlier [pre-license candidate](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49779861349/artifacts/16988179481) is historical installation evidence.
 
-The native installation fixture exercises the CLI and the installed MCP server from the registered launch descriptors. It uses synthetic hosts and no model credentials. A collaborator can additionally run the host-side check described in each guide. The candidate path requires repository access. Anonymous download and independent usability review are separate from the clean-profile test.
-
-To repeat the automated checks from a source checkout, use Python 3.12 and replace `CANDIDATE_DIR`, `TARGET`, and `SOURCE_SHA` with the unpacked bundle path, [platform target](../install.md), and full commit SHA from the candidate run:
+The [private artifact](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49784074174/artifacts/16991159361) has SHA-256 `1e794b1a26cc4e8443bd91c495646d262a2916b4adc031c338b4724233366486`. Unpack it and attach its 13 top-level files individually, including `SHA256SUMS`. Use Python 3.12 from the source checkout to verify the bundle first.
 
 ```sh
-python -B scripts/release_package.py verify "CANDIDATE_DIR" --commit SOURCE_SHA --require-license
-python -B scripts/release_install_smoke.py "CANDIDATE_DIR" --target TARGET --version 0.1.0 --commit SOURCE_SHA
+python -B scripts/release_package.py verify "CANDIDATE_DIR" --commit 13a1d79737c929a85d545f3cf7506d886f2b5fa6 --require-license
 ```
 
-The native install jobs verified all 12 listed assets and tested installation, index/search/inspect/context, exact MCP source ranges, all three generated adapters, rollback, replacement, uninstall and reinstall. [Windows x64](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49779861349/job/153363062713) · [Ubuntu x64](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49779861349/job/153363062648) · [macOS Arm64](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49779861349/job/153363062768)
+The verified candidate can be attached directly after tag approval. A manual dispatch from the tag using the draft option in [release engineering](release.md) builds a fresh bundle. If that procedure is used or the existing artifact expires, verify the new bundle from the same approved commit and record its digests before publishing. Use one verified bundle per release.
 
-The pre-license candidate run on `2319211` also passed the full locked workspace matrix, release protocol and adapter regressions, offline benchmark checks, and dependency advisory and license checks. To verify that historical candidate, omit `--require-license`. [Historical Phase 15 candidate](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49779861349/artifacts/16988179481)
+## Public history review
 
-## Canonical resources
+Gitleaks 8.30.0 found zero matches in both the tracked source at `13a1d79` and the reachable Git history. A separate check searched 403 distinct blobs from 37 commits for credential markers and maintainer-specific paths, and checked historical filenames for env files, credential stores, private keys, certificates, databases, and benchmark exports. It found no matches. Local credential and key-file ignore rules are in place.
 
-The CodeSqueeze repository is the product, docs, contribution, security and benchmark home. [GitHub Releases](https://github.com/drannonymousxx/CodeSqueeze/releases) is the authoritative binary distribution path. A future website may link to the [documentation index](../README.md), [installation guide](../install.md), [benchmark methodology](../benchmarks/README.md) and releases. Website source and deployment would live in the separate private `contextsqueeze-web` repository. That site would have no binary publishing credentials or role in the release pipeline. CodeSqueeze usage and distribution remain available independently of the site.
+Git history contains one ordinary personal-provider address in author or committer metadata. The maintainer should confirm that its public exposure is intended before changing visibility. The address is omitted from the audit record. If history needs to change, review the new source revision and rebuild the candidate before selecting a tag target.
+
+## Private vulnerability reporting
+
+External reporting is pending. GitHub's external reporter flow requires a public repository.
+
+1. Under **Settings → Advanced Security** (or **Code security**), enable **Private vulnerability reporting** and reload the page to confirm the setting remained enabled.
+2. From a separate GitHub account with no maintainer or collaborator access, open **Security → Advisories** and choose **Report a vulnerability**.
+3. Verify that the private report form opens. Leave it without submitting a test report.
+4. Confirm that [SECURITY.md](../../SECURITY.md) takes reporters to the verified flow and remove its private-candidate status wording once verification is complete. [GitHub setup instructions](https://docs.github.com/en/code-security/how-tos/report-and-fix-vulnerabilities/configure-vulnerability-reporting/configure-for-a-repository)
+
+## Dependency security
+
+The workspace uses a checked-in Cargo lockfile and a locked advisory and license review in CI. Dependabot security updates can open reviewable PRs using the repository settings alone. Scheduled version updates are deferred, so this repository has no `dependabot.yml`. Review security PRs and keep auto-merge disabled. [GitHub Dependabot configuration](https://docs.github.com/en/code-security/concepts/supply-chain-security/about-the-dependabot-yml-file)
+
+While the repository was private, the GitHub API confirmed an active dependency graph with 129 Cargo entries, enabled Dependabot alerts with zero open alerts, and enabled, unpaused Dependabot security updates. Auto-merge was disabled.
+
+After making the repository public, open **Settings → Advanced Security**, and confirm **Dependency graph**, **Dependabot alerts**, and **Dependabot security updates** are enabled and updates are unpaused. Open **Insights → Dependency graph** to confirm dependencies are listed, and **Security → Dependabot** to review current alerts.
+
+## Anonymous acceptance
+
+**Pending public release.** Use a clean OS profile or disposable machine on a supported target, without Rust. Open GitHub signed out or with a non-collaborator account. Use a fresh host profile if agent verification requires sign-in.
+
+1. Open [CodeSqueeze](https://github.com/drannonymousxx/CodeSqueeze) and follow the README to [GitHub Releases](https://github.com/drannonymousxx/CodeSqueeze/releases).
+2. Select `v0.1.0` and download the archive, installer, and `SHA256SUMS`. Match the OS and architecture using the [installation table](../install.md#get-the-archive).
+3. Verify the archive and installer digests, install, and confirm `contextsqueeze --version` prints `contextsqueeze 0.1.0`. Run `contextsqueeze paths` and `contextsqueeze doctor`.
+4. Follow the [delivery demo](../quickstart.md), index the sample, and confirm search finds `delivery.py` and `receipt.py`. Retrieve the `quote_delivery_fee` excerpt with a byte range and a 512-byte budget.
+5. Follow one agent guide from the [documentation index](../README.md). Run detection, dry-run, setup, and doctor. Connect the host and check that an MCP `context` call returns the demo source with provenance.
+6. Locate [uninstall and retained data](../install.md#upgrade-rollback-and-remove) and remove the disposable registration and installation as documented.
+7. Locate [SECURITY.md](../../SECURITY.md) and the reporting instructions. Use the separate account check above to verify the actual form.
+8. Record the platform, tag, archive checksum, host version and observed results. Remove local paths, config contents, and account details from the report.
+
+## Website handoff
+
+A future website can link to these canonical resources. The website source belongs in a separate private `contextsqueeze-web` repository. GitHub Releases remains the binary distribution source and the OSS project can be used directly from GitHub.
+
+| Destination | Canonical location |
+|---|---|
+| Project and downloads | [Repository](https://github.com/drannonymousxx/CodeSqueeze) · [Releases](https://github.com/drannonymousxx/CodeSqueeze/releases) |
+| Installation and supported platforms | [Installation guide and platform table](../install.md#get-the-archive) |
+| First use and agents | [Quick start](../quickstart.md) · [Documentation index](../README.md) |
+| Evidence and reporting | [Benchmark methodology](../benchmarks/README.md) · [Security policy](../../SECURITY.md) · [Contributor guide](../../CONTRIBUTING.md) |
+
+Website creation and deployment, Phase 16 work based on real feedback, and optional package-manager publication, signing, or platform expansion are separate milestones. Phase 17 requires evidence of traction and its own decision.

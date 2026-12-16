@@ -2,7 +2,7 @@
 
 ## Get the archive
 
-[GitHub Releases](https://github.com/drannonymousxx/CodeSqueeze/releases) is the release download page. Public downloads are pending. Repository collaborators can go to [Release candidate runs](https://github.com/drannonymousxx/CodeSqueeze/actions/workflows/release.yml), open a successful run, and download and unpack its `release-candidate` artifact. Get the archive for your target, the matching installer, and `SHA256SUMS` from that same bundle. The [release evidence](development/release.md#native-candidate-evidence) identifies the validated `0.1.0` candidate.
+[GitHub Releases](https://github.com/drannonymousxx/CodeSqueeze/releases) is the release download page. Get the archive for your target, its installer, and `SHA256SUMS` from the same release. For pre-release testing, repository collaborators can use the private bundle linked in the [launch checklist](development/launch.md#v010-candidate).
 
 | Platform tested by the release workflow | Target | Archive | Default program location |
 |---|---|---|---|

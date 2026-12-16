@@ -382,8 +382,12 @@ The maintainer verified the private reporting form from a non-collaborator accou
 
 Windows real-host acceptance passed with the published binary. Codex initialized MCP, listed tools and called `project`. Claude Code and Gemini CLI listed tools and returned indexed evidence through MCP `search`. These two checks used synthetic responses on loopback for the model requests and made no paid model calls. The local retries ran the hosts sequentially and used the fixtures' indexed test data and isolated credentials after initial timeouts and incomplete fixture setup. The published macOS Arm64 archive matched the digest of the archive previously installed and tested in the native release workflow. No new macOS runtime test was needed to identify the published bytes.
 
-The public install and MCP gate passed. Phase 16 is ready for maintainer approval and remains unstarted. Phase 17 remains deferred.
+The public install and MCP gate passed, clearing Phase 16 for maintainer approval.
 
-## Phase 16 — PARTIAL
+## Phase 16 — PASS
 
-The maintainer approved post-launch work. The first review found three maintainer starter issues and no independent issue or PR reports. The [Phase 16 evidence](phase16.md) records public download totals, the CLI and benchmark usability changes, Unicode inspection coverage, installation and adapter troubleshooting, and the measured exact-declaration selection change. The locked focused WSL run passed 34 tests across core, CLI and benchmark targets. Native CI and the full pinned corpus are the remaining verification gates for this implementation.
+The maintainer approved post-launch work. The first review found three maintainer starter issues and no independent issue or PR reports. The [Phase 16 evidence](phase16.md) records public download totals, the CLI and benchmark usability changes, Unicode inspection coverage, installation and adapter troubleshooting, and the measured exact-declaration selection change.
+
+The implementation at `a10f3db1b5812c682bf835dff25db57662113bb0` passed the locked WSL workspace checks and tests, all 308 pinned benchmark trials, and five Linux release smoke tests. Native checks and dependency review passed. The candidate built and passed fresh install and adapter fixture checks on Windows x64, Ubuntu x64 and macOS Arm64. [Native CI](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49889388077) · [Candidate workflow](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49889388059)
+
+The v0.1.0 tag and published artifacts were preserved. The production website checkout remains at `244670a`. Phase 17 remains deferred pending evidence of traction and separate maintainer approval.

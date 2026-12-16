@@ -6,9 +6,9 @@
 - [x] Installation, troubleshooting, cleanup, and agent quick starts.
 - [x] Contribution guide, security disclosure policy, issue forms, and starter tasks.
 - [x] Public-facing benchmark methodology and reproducible commands.
-- [x] Documentation and community template checks passed.
-- [ ] Fresh-user procedure passed against the private candidate on supported targets.
-- [ ] Native CI and the Phase 15 release candidate passed.
+- [x] Checked 152 relative links and anchors, two issue forms, tracker configuration, the PR template, and release workflow YAML.
+- [x] Fresh-user procedure passed against the private candidate on all three supported targets.
+- [x] Native CI and the Phase 15 release candidate passed.
 
 ## Maintainer actions
 
@@ -45,6 +45,10 @@ To repeat the automated checks from a source checkout, use Python 3.12 and repla
 python -B scripts/release_package.py verify "CANDIDATE_DIR" --commit SOURCE_SHA
 python -B scripts/release_install_smoke.py "CANDIDATE_DIR" --target TARGET --version 0.1.0 --commit SOURCE_SHA
 ```
+
+The native install jobs verified all 12 listed assets and tested installation, index/search/inspect/context, exact MCP source ranges, all three generated adapters, rollback, replacement, uninstall and reinstall. [Windows x64](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49779861349/job/153363062713) · [Ubuntu x64](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49779861349/job/153363062648) · [macOS Arm64](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49779861349/job/153363062768)
+
+The candidate run on `2319211` also passed the full locked workspace matrix, release protocol and adapter regressions, offline benchmark checks, and dependency advisory and license checks. [Validated private candidate](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49779861349/artifacts/16988179481)
 
 ## Canonical resources
 

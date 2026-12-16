@@ -9,27 +9,19 @@
 - [x] Checked 152 relative links and anchors, two issue forms, tracker configuration, the PR template, and release workflow YAML.
 - [x] Fresh-user procedure passed against the private candidate on all three supported targets.
 - [x] Native CI and the Phase 15 release candidate passed.
+- [x] Recorded the approved Apache-2.0 project license in source and release metadata.
 
 ## Maintainer actions
 
-- [ ] Approve a project license, confirm copyright and redistribution obligations, and include the approved root `LICENSE` in a regenerated candidate.
 - [ ] Authorize public repository visibility and the first release. Approve the version/tag and review the exact candidate.
 - [ ] Confirm a private vulnerability reporting route and verify the external reporter view. If using GitHub, enable private reporting when the repository becomes public.
 - [ ] Decide whether OS signing/notarization or signed attestations are required for the first release and arrange credentials or entitlement if needed.
 - [ ] Approve package-manager publishing separately if wanted. Direct verified archives already have an installation path.
 - [ ] If a website is authorized later, decide the domain, separate private repository and deployment. The release remains independent.
 
-## License decision
+## Project license
 
-The repository has no approved project license. Dependency notices and a green license allowlist do not grant redistribution rights for ContextSqueeze itself. Keep the candidate private pending the maintainer's decision and release authorization.
-
-| Option | What it would mean for this project |
-|---|---|
-| [MIT](https://choosealicense.com/licenses/mit/) | Permissive redistribution with attribution and license notices. The text has no express patent grant. |
-| [Apache-2.0](https://choosealicense.com/licenses/apache-2.0/) | Permissive redistribution with an express contributor patent grant and notice and modification obligations. |
-| [MPL-2.0](https://choosealicense.com/licenses/mpl-2.0/) | File-level copyleft for distributed covered source and modifications, with room for separately licensed larger works. |
-
-After approval, review compatibility and notices against the locked dependencies, record the chosen terms, and verify the actual release archives carry those terms.
+The maintainer approved `Apache-2.0` for ContextSqueeze. The canonical root license ships in new release archives alongside the bundled dependency notices. Use a licensed candidate for the first public release review. Earlier private candidate links below record the installation evidence collected before license approval. [Project license](../../LICENSE)
 
 ## Fresh-user acceptance
 
@@ -42,13 +34,13 @@ The native installation fixture exercises the CLI and the installed MCP server f
 To repeat the automated checks from a source checkout, use Python 3.12 and replace `CANDIDATE_DIR`, `TARGET`, and `SOURCE_SHA` with the unpacked bundle path, [platform target](../install.md), and full commit SHA from the candidate run:
 
 ```sh
-python -B scripts/release_package.py verify "CANDIDATE_DIR" --commit SOURCE_SHA
+python -B scripts/release_package.py verify "CANDIDATE_DIR" --commit SOURCE_SHA --require-license
 python -B scripts/release_install_smoke.py "CANDIDATE_DIR" --target TARGET --version 0.1.0 --commit SOURCE_SHA
 ```
 
 The native install jobs verified all 12 listed assets and tested installation, index/search/inspect/context, exact MCP source ranges, all three generated adapters, rollback, replacement, uninstall and reinstall. [Windows x64](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49779861349/job/153363062713) · [Ubuntu x64](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49779861349/job/153363062648) · [macOS Arm64](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49779861349/job/153363062768)
 
-The candidate run on `2319211` also passed the full locked workspace matrix, release protocol and adapter regressions, offline benchmark checks, and dependency advisory and license checks. [Validated private candidate](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49779861349/artifacts/16988179481)
+The pre-license candidate run on `2319211` also passed the full locked workspace matrix, release protocol and adapter regressions, offline benchmark checks, and dependency advisory and license checks. To verify that historical candidate, omit `--require-license`. [Historical Phase 15 candidate](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49779861349/artifacts/16988179481)
 
 ## Canonical resources
 

@@ -12,11 +12,13 @@ The package utility fixes archive paths, member order, mode and timestamps. It p
 
 Each target has a CycloneDX 1.6 JSON inventory rooted at the locked CLI graph, including normal and build dependencies for that target and excluding dev edges. Its parser checks identity and graph references. Cargo package notices are collected into a separate archive entry. The unsigned in-toto/SLSA-format record binds the archive and executable digests to the source revision, lockfile, matrix target and workflow run. Lockfile text is hashed with LF line endings so checkout settings produce the same digest. Assembly and installation recalculate the digests and verify the scope before executing a binary.
 
+The workspace declares Apache-2.0 in Cargo. Current archives include the exact root license and the third-party notices. The SBOM application component and generated Homebrew formula declare the same SPDX identifier. Assembly and native installation require the license and verify these fields. The earlier private Phase 14 and Phase 15 candidates predate this change and remain historical validation evidence. [Project license](../../LICENSE)
+
 ## Distribution boundary
 
 Ordinary builds and installation jobs have read-only repository scope and checkouts discard credentials. Actions are pinned to full official commit SHAs. A manual tag dispatch can enable GitHub attestations if the repository has entitlement. Its dedicated job uses OIDC and verifies the resulting attestations against the repository and release workflow. Private repositories require GitHub Enterprise Cloud for this feature. The current candidate's digest-bound provenance record is unsigned. [GitHub artifact attestation requirements](https://docs.github.com/en/actions/how-tos/secure-your-work/use-artifact-attestations/use-artifact-attestations)
 
-The optional draft job requires the version tag, a main-branch ancestor, successful builds and native installation, a complete verified asset set, and a reviewed `LICENSE`. It only creates a GitHub draft. It uses the current changelog for reviewable notes. Draft creation and actual publication remain separate from the private dry run. Windows Authenticode and macOS Developer ID signing and notarization require external credentials. The current pipeline and docs make no OS signing claim.
+The optional draft job requires the version tag, a main-branch ancestor, successful builds and native installation, and a complete verified asset set that includes the project license. It only creates a GitHub draft. It uses the current changelog for reviewable notes. Draft creation and actual publication remain separate from the private dry run. Windows Authenticode and macOS Developer ID signing and notarization require external credentials. The current pipeline and docs make no OS signing claim.
 
 ## Local validation
 

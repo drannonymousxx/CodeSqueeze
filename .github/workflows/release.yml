@@ -56,8 +56,8 @@ jobs:
             echo 'A draft or attestation must be dispatched from an existing version tag.' >&2
             exit 1
           fi
-          if [[ "$DRAFT" == true && ! -s LICENSE ]]; then
-            echo 'A reviewed project LICENSE is required for distribution.' >&2
+          if [[ ! -s LICENSE ]]; then
+            echo 'The project LICENSE is required to build a release candidate.' >&2
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -127,7 +127,7 @@ jobs:
           path: release-assets
       - run: |
           python -B scripts/release_package.py assemble release-assets --commit "$GITHUB_SHA"
-          python -B scripts/release_package.py verify release-assets --commit "$GITHUB_SHA"
+          python -B scripts/release_package.py verify release-assets --commit "$GITHUB_SHA" --require-license
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: release-candidate
@@ -155,6 +155,7 @@ jobs:
             /examples/delivery/
             /Cargo.toml
             /Cargo.lock
+            /LICENSE
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
@@ -165,7 +166,7 @@ jobs:
       - shell: bash
         run: |
           set -euo pipefail
-          python -B scripts/release_package.py verify release-assets --commit "$GITHUB_SHA"
+          python -B scripts/release_package.py verify release-assets --commit "$GITHUB_SHA" --require-license
           python -B scripts/release_install_smoke.py release-assets --target "$TARGET" --version "$VERSION" --commit "$GITHUB_SHA"
           if [[ "$TARGET" == aarch64-apple-darwin ]]; then
             ruby -c release-assets/contextsqueeze.rb

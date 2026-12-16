@@ -46,7 +46,7 @@ contextsqueeze doctor
 
 To install directly from a verified tarball, extract it into a new directory and copy its `contextsqueeze` executable to `~/.local/bin`. Keep the executable permission. Add the export above to your shell startup file if you want it on PATH in future terminals. The macOS binary has no Developer ID signature or notarization. Machine security policy can prevent execution of a downloaded candidate.
 
-The installers recheck the staged archive and install only the executable. The archive carries third-party notices and includes the project license when present. Installation and core operation require no language toolchain. Once the commands above work, run the [delivery demo](quickstart.md).
+The installers recheck the staged archive and install only the executable. Current release archives carry the project's [Apache-2.0 license](../LICENSE) and third-party notices. Retain these files with any redistribution. Installation and core operation require no language toolchain. Once the commands above work, run the [delivery demo](quickstart.md).
 
 ## Upgrade, rollback and remove
 

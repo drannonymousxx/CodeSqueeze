@@ -352,7 +352,7 @@ The [native release dry run](https://github.com/drannonymousxx/CodeSqueeze/actio
 
 The unchanged offline corpus passed 308 trials each on Windows and Ubuntu WSL2 with the same evidence and byte counts as Phase 13. The [installation guide](../install.md) and [release evidence](release.md) record checksums, sizes, timings, upgrade and rollback, including the tested Windows transition from an earlier build.
 
-The clean-machine gate passed for the private candidate. The provenance record is digest-bound and unsigned. GitHub attestations, OS signing/notarization, a public release, and package-manager publication remain unverified or pending. A reviewed project license and an explicit publication decision are required before distribution outside the private workflow. Phase 15 is ready to begin separately.
+The clean-machine gate passed for the private candidate. The provenance record was digest-bound and unsigned. At the Phase 14 handoff, a reviewed project license and an explicit publication decision were still pending, as were GitHub attestations, OS signing/notarization, and package-manager publication. Phase 15 was ready to begin separately.
 
 ## Phase 15 — PARTIAL
 
@@ -366,4 +366,6 @@ The initial macOS package acceptance reached the demo, then stopped when the fix
 
 The same workflow passed 75 Windows, 81 Ubuntu, and 80 macOS Rust tests, all five MCP, adapter, and session regression fixtures on each runner, and the advisory and license review. [Validated private candidate](https://github.com/drannonymousxx/CodeSqueeze/actions/runs/49779861349/artifacts/16988179481)
 
-Engineering for the private candidate is complete. The external-developer launch gate remains partial because the project needs an approved license, public release authorization, and a private reporting route for external users. Anonymous installation remains unverified. The product repository and release workflow are independent of the future website. Phase 16 and Phase 17 remain unstarted.
+The candidate above predates license approval. The maintainer has since approved Apache-2.0. The root license and the workspace package metadata record it, and the release workflow requires the same license in new archives, SBOMs, and Homebrew metadata. [Project license](../../LICENSE)
+
+Engineering for the private candidate is complete. The external-developer launch gate remains partial pending public repository and first-release authorization, a verified private reporting route for external users, and the anonymous installation check once the release is available. The product repository and release workflow are independent of the future website. Phase 16 and Phase 17 remain unstarted.

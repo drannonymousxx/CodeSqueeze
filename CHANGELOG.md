@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Added a verified first-run guide, a reproducible delivery demo, and contributor, security, and benchmark documentation. Public release remains pending license approval and authorization.
+- Adopted Apache-2.0 for the project and recorded it in Cargo, release archives, SBOMs, and generated Homebrew metadata. Public release remains pending authorization.
+- Added a verified first-run guide, a reproducible delivery demo, and contributor, security, and benchmark documentation.
 
 - Added native release archives, SHA-256 verification, dependency inventories, and per-user installers for Windows, Ubuntu and Apple Silicon macOS.
 

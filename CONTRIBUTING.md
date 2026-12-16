@@ -2,6 +2,8 @@
 
 Check [existing issues](https://github.com/drannonymousxx/CodeSqueeze/issues) for related work. Use the [issue forms](https://github.com/drannonymousxx/CodeSqueeze/issues/new/choose) for reproducible bugs or feature requests, and use the [security policy](SECURITY.md) for sensitive reports. The [starter tasks](docs/development/starter-tasks.md) point to small changes with specific acceptance tests.
 
+ContextSqueeze uses the [Apache License 2.0](LICENSE). Submit work you have permission to contribute and preserve any applicable third-party notices.
+
 ## Build from a checkout
 
 Install stable Rust with rustfmt and Clippy, Git, and a native C toolchain for the bundled libraries. On Windows use the MSVC C++ build tools and a Windows SDK. On macOS install the Xcode Command Line Tools. On Ubuntu install a C compiler and build tools such as `build-essential`. Python 3.12 is used by the release smoke tests. A first Cargo build may download the locked dependencies.

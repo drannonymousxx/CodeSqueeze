@@ -4,7 +4,7 @@ ContextSqueeze gives coding agents targeted source excerpts from a local checkou
 
 ## Install
 
-Verified targets are **Windows x64**, **Ubuntu 24.04 x64** (glibc 2.39), and **macOS Apple Silicon**. Packaged installs run without Rust. The `0.1.0` candidate is available to authorized repository collaborators. Public downloads are pending license approval and release authorization. The [installation guide](docs/install.md) covers artifact selection, SHA-256 verification, PATH, updates, and removal.
+Verified targets are **Windows x64**, **Ubuntu 24.04 x64** (glibc 2.39), and **macOS Apple Silicon**. Packaged installs run without Rust. The `0.1.0` candidate is available to authorized repository collaborators. Public downloads are pending release authorization. The [installation guide](docs/install.md) covers artifact selection, SHA-256 verification, PATH, updates, and removal.
 
 ## Quick start
 
@@ -46,4 +46,4 @@ The [benchmark methodology and results](docs/benchmarks/README.md) cover evidenc
 - [Security](SECURITY.md) for disclosure guidance and current reporting availability.
 - [Changelog](CHANGELOG.md) and [development status](docs/development/STATUS.md) for release history and validation evidence.
 
-A project license has not been approved. See the [launch checklist](docs/development/launch.md#license-decision) for the maintainer decision and current distribution status.
+ContextSqueeze is licensed under the [Apache License 2.0](LICENSE). See the [launch checklist](docs/development/launch.md) for current distribution status.

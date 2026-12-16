@@ -35,9 +35,13 @@ def checked_version(value):
     return value
 
 
-def workspace_version():
+def workspace_package():
     with (ROOT / "Cargo.toml").open("rb") as source:
-        return checked_version(tomllib.load(source)["workspace"]["package"]["version"])
+        return tomllib.load(source)["workspace"]["package"]
+
+
+def workspace_version():
+    return checked_version(workspace_package()["version"])
 
 
 def validate_tag(tag, version):
@@ -152,10 +156,10 @@ def write_archive(path, entries):
                     archive.addfile(info, io.BytesIO(body))
 
 
-def archive_binary(path, target, require_license=False):
+def archive_binary(path, target, license_text=None):
     _, binary = TARGETS[target]
     required = {binary, "THIRD-PARTY-NOTICES.txt"}
-    if require_license:
+    if license_text is not None:
         required.add("LICENSE")
     if path.suffix == ".zip":
         with zipfile.ZipFile(path) as archive:
@@ -163,6 +167,11 @@ def archive_binary(path, target, require_license=False):
             entries_ok = all((e.external_attr >> 16) & 0o170000 == 0o100000
                              and 0 < e.file_size < 64 * 1024 * 1024 for e in entries)
             validate_entries([e.filename for e in entries], required, entries_ok)
+            if license_text is not None and (
+                archive.getinfo("LICENSE").file_size != len(license_text)
+                or archive.read("LICENSE") != license_text
+            ):
+                raise ValueError("archived LICENSE differs from the project LICENSE")
             return archive.read(binary)
     with tarfile.open(path, "r:gz") as archive:
         entries = archive.getmembers()
@@ -170,6 +179,10 @@ def archive_binary(path, target, require_license=False):
         validate_entries([e.name for e in entries], required, entries_ok)
         if archive.getmember(binary).mode != 0o755:
             raise ValueError("missing executable permission")
+        if license_text is not None:
+            with archive.extractfile("LICENSE") as source:
+                if source.read(len(license_text) + 1) != license_text:
+                    raise ValueError("archived LICENSE differs from the project LICENSE")
         with archive.extractfile(binary) as source:
             return source.read()
 
@@ -214,20 +227,21 @@ def build(args):
     if output != f"contextsqueeze {version}":
         raise ValueError("built executable version does not match the release")
     bom, packages = bill_of_materials(cargo_metadata(args.target), version)
-    entries = {binary_name: args.binary.read_bytes(), "THIRD-PARTY-NOTICES.txt": notices(packages)}
-    license_path = ROOT / "LICENSE"
-    if license_path.is_file():
-        entries["LICENSE"] = license_path.read_bytes()
+    entries = {
+        binary_name: args.binary.read_bytes(),
+        "THIRD-PARTY-NOTICES.txt": notices(packages),
+        "LICENSE": (ROOT / "LICENSE").read_bytes(),
+    }
     args.output.mkdir()
     archive = args.output / archive_name
     write_archive(archive, entries)
     dump(args.output / sbom_name, bom)
     dump(args.output / provenance_name, provenance(archive, entries[binary_name], args.target, version, args.commit))
-    verify_payload(args.output, version, args.target, args.commit)
+    verify_payload(args.output, version, args.target, args.commit, require_license=True)
     print(f"{args.target}: {len(entries[binary_name])} binary bytes, {archive.stat().st_size} archive bytes")
 
 
-def validate_bom(bom, version):
+def validate_bom(bom, version, license_id=None):
     root = bom["metadata"]["component"]
     components = bom["components"]
     refs = {p["bom-ref"] for p in [root, *components]}
@@ -240,13 +254,19 @@ def validate_bom(bom, version):
             or not {"rusqlite", "git2", "libsqlite3-sys"}.issubset({p["name"] for p in components})
             or "cs-benchmark" in {p["name"] for p in components}):
         raise ValueError("SBOM does not describe the locked CLI dependency graph")
+    if license_id is not None and root.get("licenses") != [{"expression": license_id}]:
+        raise ValueError("SBOM application license differs from the Cargo workspace license")
 
 
 def verify_payload(folder, version, target, commit, require_license=False):
     archive_name, sbom_name, provenance_name = names(version, target)
     archive = folder / archive_name
-    binary = archive_binary(archive, target, require_license)
-    validate_bom(json.loads((folder / sbom_name).read_bytes()), version)
+    bom = json.loads((folder / sbom_name).read_bytes())
+    # Historical candidates did not declare a project license.
+    licensed = require_license or "licenses" in bom["metadata"]["component"]
+    license_id = workspace_package()["license"] if licensed else None
+    validate_bom(bom, version, license_id)
+    binary = archive_binary(archive, target, (ROOT / "LICENSE").read_bytes() if licensed else None)
     doc = json.loads((folder / provenance_name).read_bytes())
     definition = doc["predicate"]["buildDefinition"]
     details = doc["predicate"]["runDetails"]
@@ -259,17 +279,20 @@ def verify_payload(folder, version, target, commit, require_license=False):
             or definition["resolvedDependencies"][0]["digest"] != {"gitCommit": commit}
             or details["byproducts"] != [{"name": TARGETS[target][1], "digest": {"sha256": checksum(binary)}}]):
         raise ValueError(f"provenance does not bind source and artifact for {target}")
+    return license_id
 
 
-def homebrew_formula(folder, version):
+def homebrew_formula(folder, version, license_id=None):
     archive = names(version, "aarch64-apple-darwin")[0]
     repository = "https://github.com/drannonymousxx/CodeSqueeze"
+    license_field = f"\n  license {json.dumps(license_id)}" if license_id is not None else ""
+    license_install = "" if license_id is not None else ' if File.exist?("LICENSE")'
     return f'''class Contextsqueeze < Formula
   desc "Local repository context for coding agents"
   homepage "{repository}"
   url "{repository}/releases/download/v{version}/{archive}"
   version "{version}"
-  sha256 "{digest(folder / archive)}"
+  sha256 "{digest(folder / archive)}"{license_field}
 
   depends_on arch: :arm64
   depends_on macos: :sequoia
@@ -277,7 +300,7 @@ def homebrew_formula(folder, version):
   def install
     bin.install "contextsqueeze"
     pkgshare.install "THIRD-PARTY-NOTICES.txt"
-    pkgshare.install "LICENSE" if File.exist?("LICENSE")
+    pkgshare.install "LICENSE"{license_install}
   end
 
   test do
@@ -293,9 +316,12 @@ def release_manifest(folder, version, commit, write=False, require_license=False
     actual = {p.name for p in folder.iterdir()}
     if actual != set(expected) | (set() if write else {path.name}):
         raise ValueError("release assets are missing or unexpected")
-    for target in TARGETS:
-        verify_payload(folder, version, target, commit, require_license)
-    if (folder / FORMULA).read_bytes() != homebrew_formula(folder, version):
+    licenses = {verify_payload(folder, version, target, commit, write or require_license)
+                for target in TARGETS}
+    if len(licenses) != 1:
+        raise ValueError("release targets declare different project licenses")
+    license_id, = licenses
+    if (folder / FORMULA).read_bytes() != homebrew_formula(folder, version, license_id):
         raise ValueError("Homebrew metadata does not match the archived macOS binary")
     manifest = "".join(f"{digest(folder / name)}  {name}\n" for name in expected).encode()
     if write:
@@ -336,7 +362,7 @@ def main():
                 with (args.directory / name).open("xb") as output:
                     output.write((ROOT / "scripts" / name).read_bytes())
             with (args.directory / FORMULA).open("xb") as output:
-                output.write(homebrew_formula(args.directory, version))
+                output.write(homebrew_formula(args.directory, version, workspace_package()["license"]))
         release_manifest(args.directory, version, args.commit, args.command == "assemble", args.require_license)
 
 

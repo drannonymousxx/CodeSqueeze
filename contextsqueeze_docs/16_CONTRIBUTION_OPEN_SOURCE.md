@@ -23,4 +23,4 @@ Open-source the genuinely useful core. Do not cripple it solely to force Pro con
 Do not promise plugin ABI stability prematurely. Start with internal Rust traits/contracts; publish a supported extension API only after patterns stabilize.
 
 ## Licensing
-Choose OSS license deliberately before public launch and audit dependency compatibility. Commercial desktop code may live separately if proprietary monetization is pursued.
+The open-source project uses the [Apache License 2.0](../LICENSE). Audit dependency compatibility and preserve applicable notices in distributions. Commercial desktop code may live separately if proprietary monetization is pursued.

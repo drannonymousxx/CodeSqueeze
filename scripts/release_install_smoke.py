@@ -89,6 +89,16 @@ def exercise(folder, target, version, commit, previous=None, scratch=None):
         assert digest(binary) == installed
         install(folder, archive, sha, pin, env, success=False)
         assert digest(binary) == installed
+        if os.name == "nt":
+            import _winapi
+
+            # Keep the fixture open without delete sharing, as a running program may do.
+            handle = _winapi.CreateFile(str(binary), 0x80000000, 1, 0, 3, 0, 0)
+            try:
+                install(folder, archive, sha, pin, env, replace=True, success=False)
+                assert digest(binary) == installed
+            finally:
+                _winapi.CloseHandle(handle)
         registrations = setup(binary, root, home, env)
         assert all(Path(entry["command"]).samefile(binary) for entry in registrations.values())
         db = only_index(home)

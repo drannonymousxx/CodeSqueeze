@@ -7,6 +7,8 @@ param(
 $ErrorActionPreference = 'Stop'
 $lockStream = $null
 $stageDirectory = $null
+$previous = $null
+$published = $false
 try {
     $architecture = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
     if ($architecture -ne 'AMD64') { throw 'No archive for this Windows architecture.' }
@@ -58,18 +60,41 @@ try {
         if ($current.PSIsContainer -or ($current.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
             throw 'The installation path changed.'
         }
-        [IO.File]::Replace($candidate, $binary, (Join-Path $stageDirectory 'previous.exe'))
+        $previous = Join-Path $stageDirectory 'previous.exe'
+        for ($attempt = 0; $attempt -lt 21; $attempt++) {
+            try {
+                [IO.File]::Replace($candidate, $binary, $previous)
+                break
+            } catch {
+                if ([IO.File]::Exists($previous) -or -not $_.Exception.InnerException) { throw }
+                $code = $_.Exception.InnerException.HResult -band 0xffff
+                if ($code -notin @(32, 33)) { throw }
+                if ($attempt -eq 20) { throw 'The executable is in use. Close ContextSqueeze clients and try again.' }
+                Start-Sleep -Milliseconds 250
+            }
+        }
     } else {
         [IO.File]::Move($candidate, $binary)
     }
+    $published = $true
     Write-Output "Installed $binary"
 } catch {
+    if ($previous -and [IO.File]::Exists($previous) -and -not [IO.File]::Exists($binary)) {
+        try { [IO.File]::Move($previous, $binary) } catch {
+            Write-Warning "The previous executable is available at $previous"
+        }
+    }
     Write-Error "ContextSqueeze install: $($_.Exception.Message)" -ErrorAction Continue
     exit 1
 } finally {
-    if ($stageDirectory) {
-        foreach ($name in @('candidate.exe', 'download.zip', 'previous.exe')) { [IO.File]::Delete((Join-Path $stageDirectory $name)) }
-        [IO.Directory]::Delete($stageDirectory)
+    if ($stageDirectory -and [IO.Directory]::Exists($stageDirectory)) {
+        foreach ($name in @('candidate.exe', 'download.zip')) { [IO.File]::Delete((Join-Path $stageDirectory $name)) }
+        if ($published -and $previous) { [IO.File]::Delete($previous) }
+        if ($previous -and [IO.File]::Exists($previous)) {
+            Write-Warning "Kept the previous executable at $previous"
+        } else {
+            [IO.Directory]::Delete($stageDirectory)
+        }
     }
     if ($lockStream) {
         $lockStream.Dispose()

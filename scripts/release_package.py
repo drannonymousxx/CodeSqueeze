@@ -267,7 +267,7 @@ def homebrew_formula(folder, version):
   sha256 "{digest(folder / archive)}"
 
   depends_on arch: :arm64
-  depends_on :macos
+  depends_on macos: :sequoia
 
   def install
     bin.install "contextsqueeze"

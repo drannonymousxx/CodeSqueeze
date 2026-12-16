@@ -8,7 +8,7 @@ The release workflow produces a versioned binary and notices archive for each ta
 | Ubuntu 24.04 x64 runner | `x86_64-unknown-linux-gnu` | TAR.GZ | `~/.local/bin/contextsqueeze` |
 | macOS 15 Apple Silicon runner | `aarch64-apple-darwin` | TAR.GZ | `~/.local/bin/contextsqueeze` |
 
-Linux verification uses Ubuntu 24.04 and its glibc. Earlier glibc releases, musl distributions, Intel macOS and other architectures remain unverified. Choose an archive matching the OS and CPU. macOS installation and smoke checks run in a native Apple Silicon shell.
+The Linux release requires glibc 2.39 and the usual libgcc runtime. Verification uses Ubuntu 24.04. Earlier glibc releases, musl distributions, Intel macOS and other architectures remain unverified. Choose an archive matching the OS and CPU. macOS installation and smoke checks run in a native Apple Silicon shell.
 
 ## Verify and install
 
@@ -27,7 +27,7 @@ $cs = Join-Path $env:LOCALAPPDATA 'Programs\ContextSqueeze\bin\contextsqueeze.ex
 & $cs doctor
 ```
 
-If your policy restricts scripts, use the verified ZIP and Windows Explorer to extract the executable into the same program directory. Follow the policy set by your administrator. Windows Authenticode signing remains unavailable for the candidate.
+If your policy restricts scripts, use the verified ZIP and Windows Explorer to extract the executable into the same program directory. Follow the policy set by your administrator. Windows Authenticode signing remains unavailable for the candidate. If the Windows loader reports a missing `VCRUNTIME140.dll`, install Microsoft's supported x64 Visual C++ v14 runtime. [Microsoft runtime downloads](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist/)
 
 On Ubuntu replace the archive name with the macOS filename when installing on Apple Silicon. Use `shasum -a 256` on macOS in place of `sha256sum`.
 
@@ -44,7 +44,7 @@ The macOS binary has no Developer ID signature or notarization. Machine security
 
 ## Upgrade, rollback and remove
 
-Stop active ContextSqueeze clients before an upgrade, especially on Windows. Download and verify the replacement release. Re-run the installer against the same destination with `-Replace` on Windows. On Unix pass the explicit destination followed by `--replace`, for example `sh install.sh ARCHIVE SHA256 "$HOME/.local/bin" --replace`. Use a directory that you control. The installer stages and verifies the candidate before publishing it. A bad checksum leaves the installed version in place. Close clients and inspect any leftover install lock before removing it after an interrupted operation.
+Stop active ContextSqueeze clients before an upgrade, especially on Windows. Download and verify the replacement release. Re-run the installer against the same destination with `-Replace` on Windows. On Unix pass the explicit destination followed by `--replace`, for example `sh install.sh ARCHIVE SHA256 "$HOME/.local/bin" --replace`. Use a directory that you control. The installer stages and verifies the candidate before publishing it. A bad checksum leaves the installed version in place. The Windows installer retains any prior executable it cannot safely restore and prints its recovery path. Close clients and inspect any leftover install lock before removing it after an interrupted operation.
 
 Keep the previous verified archive if you need to restore the executable. A downgrade is safe only when the older binary supports the persistent schema and configuration in use. Back up application state before crossing a schema version. The binary rejects incompatible index identities or future schemas.
 

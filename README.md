@@ -1,6 +1,8 @@
-<h1 align="center">
-  <img src="docs/media/contextsqueeze-cover.png" alt="ContextSqueeze — Find your line" width="840">
-</h1>
+<p align="center">
+  <img src="docs/media/contextsqueeze-logo.svg" alt="ContextSqueeze logo" width="96" height="96">
+</p>
+
+<h1 align="center">ContextSqueeze</h1>
 
 <p align="center">Give coding agents the relevant source from your local checkout, with file paths and byte ranges you can verify.</p>
 

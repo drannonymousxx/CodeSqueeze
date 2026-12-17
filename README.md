@@ -1,51 +1,64 @@
-# ContextSqueeze
+<h1 align="center">
+  <img src="docs/media/contextsqueeze-cover.png" alt="ContextSqueeze — Find your line" width="840">
+</h1>
 
-ContextSqueeze gives coding agents targeted source excerpts from a local checkout. It indexes files and symbols, ranks evidence for a task, and shows the file and byte range behind each excerpt. Use it from the terminal or connect it to Codex, Claude Code, or Gemini CLI over local MCP.
+<p align="center">Give coding agents the relevant source from your local checkout, with file paths and byte ranges you can verify.</p>
 
-[ContextSqueeze website](https://contextsqueeze.vercel.app/)
+<p align="center">
+  <a href="https://github.com/drannonymousxx/CodeSqueeze/releases/latest"><strong>Download</strong></a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="docs/README.md">Documentation</a> ·
+  <a href="docs/benchmarks/README.md">Benchmarks</a> ·
+  <a href="https://contextsqueeze.vercel.app/">Website</a>
+</p>
+
+<p align="center">
+  <a href="LICENSE">Apache-2.0 license</a> ·
+  <a href="https://github.com/drannonymousxx/CodeSqueeze/actions/workflows/ci.yml?query=branch%3Amain">CI runs</a> ·
+  <a href="CHANGELOG.md">Changelog</a>
+</p>
 
 ## Install
 
-Verified targets are **Windows x64**, **Ubuntu 24.04 x64** (glibc 2.39), and **macOS 15 Apple Silicon**. Packaged installs run without Rust. The [installation guide](docs/install.md) covers artifact selection, SHA-256 verification, PATH, updates, and removal. Check [GitHub Releases](https://github.com/drannonymousxx/CodeSqueeze/releases/latest) for available downloads.
+Download a prebuilt release for **Windows x64**, **Ubuntu 24.04 x64** (glibc 2.39), or **macOS 15 on Apple Silicon**. Packaged installs run without Rust. The [installation guide](docs/install.md) covers archive selection, SHA-256 verification, PATH setup, updates, and removal.
 
 ## Quick start
 
-Run from the root of a checkout you want to index.
+After installing, try the included Python sample. ContextSqueeze reads these files as source, so you can run the demo without a Python installation.
 
 ```sh
-contextsqueeze --version
-contextsqueeze paths
-contextsqueeze doctor
+git clone https://github.com/drannonymousxx/CodeSqueeze.git
+cd CodeSqueeze/examples/delivery
 contextsqueeze index
-contextsqueeze search "quote_delivery_fee"
 contextsqueeze context "quote_delivery_fee" --budget 512
 ```
 
-`search` lists matches from the committed index. `context` refreshes that index and returns ranked source with relative paths and byte ranges within the requested source-byte budget. Substitute a symbol from your project, or use the [verifiable demo](docs/quickstart.md) with the included sample.
+The result includes the definition in `delivery.py`, its byte range, and the returned source. The preview shows the first match from v0.1.1 with the source expanded for readability. For your own project, run the commands at the checkout root and use a symbol from your code. The [full walkthrough](docs/quickstart.md) adds search, file inspection, and troubleshooting.
 
-## Connect an agent
+<p align="center">
+  <img src="docs/media/delivery-demo.png" alt="ContextSqueeze CLI output for quote_delivery_fee. The result identifies delivery.py at bytes 0–126 and shows the function returning 500 + 80 × distance_km." width="840">
+</p>
 
-Choose your agent and run its detect → preview → setup → doctor sequence from the checkout. The guides show how to verify the connection in the agent and remove or restore the registration.
+## Connect your coding agent
+
+Run the setup from the checkout you want the agent to use. Each guide shows how to preview the configuration change, verify tool discovery, and remove or restore the registration.
 
 | Agent | Setup guide | Registration scope |
-|---|---|---|
+| --- | --- | --- |
 | Codex | [Connect Codex](docs/integrations/codex.md) | Codex profile, one configured checkout |
 | Claude Code | [Connect Claude Code](docs/integrations/claude.md) | Local to the user and project |
 | Gemini CLI | [Connect Gemini CLI](docs/integrations/gemini.md) | Gemini profile, one configured checkout |
 
-Use the [MCP reference](docs/integrations/mcp.md) for other stdio clients and [session handoffs](docs/integrations/sessions.md) to continue work across agents. [Troubleshooting](docs/quickstart.md#troubleshooting) covers empty results, launch errors, and moved checkouts.
+See the [MCP reference](docs/integrations/mcp.md) for other local stdio clients and [session handoffs](docs/integrations/sessions.md) to resume work across agents.
 
-## Data and evidence
+## Local data and benchmarks
 
-The core indexes files locally without executing repository code. It stores searchable data and handoffs in the application directory shown by `paths`. It does not send telemetry or upload source. Your agent may send excerpts it receives to its configured provider. See the [security policy](SECURITY.md) and [CLI reference](docs/cli.md#local-configuration) for trust boundaries and storage locations.
+ContextSqueeze indexes source locally without executing repository code, uploading source, or sending telemetry. Run `contextsqueeze paths` to locate its stored index and handoffs. An agent can send the excerpts it receives to its configured provider. The [security policy](SECURITY.md) describes those boundaries and how to report a vulnerability privately.
 
-The [benchmark methodology and results](docs/benchmarks/README.md) cover evidence recall, delivered bytes, and latency on pinned synthetic fixtures. The lexical baseline was faster and used fewer bytes on the five original 1,024-byte retrieval tasks. Local benchmarks provide no model-token or live coding-task results.
+The [offline benchmarks](docs/benchmarks/README.md) report evidence recall, delivered source bytes, and latency on pinned synthetic fixtures. The lexical baseline was faster and used fewer bytes on the five original 1,024-byte retrieval tasks. The published measurements cover retrieval. Model-token use and live coding-task outcomes are unmeasured.
 
-## Project and contributions
+## Contribute
 
-- [Documentation index](docs/README.md) for CLI commands, compression, integrations, and architecture.
-- [Contributing](CONTRIBUTING.md) for build and test commands, issue reporting, and starter tasks.
-- [Security](SECURITY.md) for disclosure guidance and current reporting availability.
-- [Changelog](CHANGELOG.md) and [development status](docs/development/STATUS.md) for release history and validation evidence.
+Start with the [contribution guide](CONTRIBUTING.md) for build and test commands or browse the [starter tasks](docs/development/starter-tasks.md). Use the [issue forms](https://github.com/drannonymousxx/CodeSqueeze/issues/new/choose) for bugs and feature requests. The [code of conduct](CODE_OF_CONDUCT.md) applies to project spaces.
 
-ContextSqueeze is licensed under the [Apache License 2.0](LICENSE). See the [launch checklist](docs/development/launch.md) for current distribution status.
+ContextSqueeze is free and open source under the [Apache License 2.0](LICENSE).
